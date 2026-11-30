@@ -1,15 +1,15 @@
 .native-dialog {
   color:var(--ink);
   background:var(--surface);
-  border:1px solid #47513f;
+  border:1px solid #4d4d4d;
   border-radius:14px;
   width:min(470px,calc(100% - 24px));
   max-height:90svh;
   padding:24px;
-  box-shadow:0 30px 80px #0008;
+  box-shadow:0 30px 80px #00000088;
 }
 .native-dialog::backdrop {
-  background:#000a;
+  background:#000000aa;
   backdrop-filter:blur(4px);
 }
 .native-dialog form {
@@ -48,7 +48,7 @@
   border-radius:50%;
   width:82px;
   height:82px;
-  background:#1a1e19;
+  background:#1d1d1d;
   transform:rotate(90deg);
   font-size:23px;
 }

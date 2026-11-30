@@ -1,6 +1,6 @@
 # ExpenseIQ
 
-ExpenseIQ is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs graphite surfaces with silver and ultramarine accents, original engraved ledger artwork, and responsive charts.
+ExpenseIQ is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs matte-black surfaces with glossy graphite and brushed titanium accents, original engraved ledger artwork, and responsive charts.
 
 ## Run the full application
 
