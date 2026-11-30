@@ -1,0 +1,88 @@
+export const categories = ["Food", "Transport", "Rent/PG", "College", "Shopping", "Bills", "Subscriptions", "Health", "Entertainment", "Travel", "Family", "Miscellaneous"]         ;
+export const payments = ["UPI", "Cash", "Debit card", "Credit card", "Bank transfer"]         ;
+export const colors = ["#c6eb86", "#8cb9e9", "#968cc0", "#edbd85", "#92c6ba", "#db969c", "#afd0ed", "#e4ce91", "#9ba9e2", "#69b6a7", "#bba3d1", "#9da4a1"];
+export const sections = ["Dashboard", "Transactions", "Analytics", "Budgets", "Recurring expenses", "Settings"]         ;
+export const paths = ["/dashboard", "/transactions", "/analytics", "/budgets", "/recurring", "/settings"];
+                       
+               
+                  
+                   
+                     
+                 
+                    
+                 
+                     
+  
+                      
+               
+                  
+                     
+                   
+  
+                    
+               
+                  
+                   
+                     
+                    
+                    
+                     
+                   
+  
+                      
+                 
+                  
+                        
+                      
+                  
+  
+export function today() {
+    const fields = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    return ["year", "month", "day"].map(k => fields.find(v => v.type === k) .value).join("-");
+}
+export function validDay(value        ) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return false; const d = new Date(value + "T12:00:00Z"); return Number.isFinite(d.valueOf()) && d.toISOString().slice(0, 10) === value; }
+export function money(paise        ) { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(paise / 100); }
+export function amountInPaise(value        ) {
+    if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim()))
+        throw Error("Enter a positive amount with up to two decimal places.");
+    const [whole, fraction = ""] = value.trim().split(".");
+    const amount = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+    if (amount < 1 || amount > 2147483647)
+        throw Error("Enter an amount between ₹0.01 and ₹2,14,74,836.47.");
+    return amount;
+}
+export function offsetDay(day        , offset        ) { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); }
+export function monthOffset(month        , offset        ) { const d = new Date(month + "-01T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + offset); return d.toISOString().slice(0, 7); }
+export function monthName(month        , short = false) { return new Date(month + "-01T12:00:00Z").toLocaleDateString("en-IN", { month: short ? "short" : "long", ...(!short && { year: "numeric" }), timeZone: "UTC" }); }
+export function nextOccurrence(day        , cadence        , anchor        ) {
+    if (cadence === "Weekly")
+        return offsetDay(day, 7);
+    const next = monthOffset(day.slice(0, 7), 1);
+    const last = Number(offsetDay(monthOffset(next, 1) + "-01", -1).slice(-2));
+    return next + "-" + String(Math.min(last, anchor)).padStart(2, "0");
+}
+export function report(ledger        , month        , asOf = today()) {
+    const all = ledger.expenses;
+    const rows = all.filter(r => r.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+    const sum = (items           ) => items.reduce((n, r) => n + r.amount, 0);
+    const total = sum(rows);
+    const groups = categories.map((name, i) => ({ name, value: sum(rows.filter(r => r.category === name)), color: colors[i] })).filter(g => g.value > 0).sort((a, b) => b.value - a.value);
+    const limits = ledger.budgets.filter(b => b.month === month);
+    const budget = limits.find(b => b.category === "Overall")?.amount ?? 0;
+    const comparison = limits.map(b => ({ name: b.category, limit: b.amount, actual: b.category === "Overall" ? total : groups.find(g => g.name === b.category)?.value ?? 0 }));
+    const end = offsetDay(monthOffset(month, 1) + "-01", -1);
+    const cutoff = asOf < end ? asOf : end;
+    const spentToDate = sum(rows.filter(r => r.date <= cutoff));
+    const estimated = asOf < month + "-01" ? 0 : Math.round(spentToDate * Number(end.slice(-2)) / Number(cutoff.slice(-2)));
+    const trend = Array.from({ length: 6 }, (_, i) => { const key = monthOffset(month, i - 5); return { name: monthName(key, true), value: sum(all.filter(r => r.date.startsWith(key))) }; });
+    const weeks = Array.from({ length: Math.ceil(Number(end.slice(-2)) / 7) }, (_, i) => ({ name: "Week " + (i + 1), value: sum(rows.filter(r => Math.floor((Number(r.date.slice(-2)) - 1) / 7) === i)) }));
+    return { rows, total, budget, groups, comparison, estimated, trend, weeks, todaySpend: sum(all.filter(r => r.date === asOf)), weekSpend: sum(all.filter(r => r.date >= offsetDay(asOf, -6) && r.date <= asOf)) };
+}
+export function csv(rows           ) {
+    const cell = (input        ) => { const text = /^[\s]*[=+@-]|^[\t\r\n]/.test(input) ? "'" + input : input; return '"' + text.replace(/"/g, '""') + '"'; };
+    return "\uFEFF" + [["Date", "Title", "Amount (INR)", "Category", "Payment method", "Note", "Location"], ...rows.map(r => [r.date, r.title, (r.amount / 100).toFixed(2), r.category, r.payment, r.note, r.location])].map(row => row.map(cell).join(",")).join("\r\n");
+}
+export function emptyLedger()         {
+    return {name: "My workspace", email: "", expenses: [], budgets: [], rules: []};
+}

@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  createdAt DateTime @default(now())
+  expenses Expense[]
+  budgets Budget[]
+  rules Rule[]
+}
+model Expense {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  title String
+  amount Int
+  category String
+  date String
+  payment String
+  note String @default("")
+  location String @default("")
+  occurrence String?
+  @@unique([userId, occurrence])
+  @@index([userId, date])
+}
+model Budget {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  month String
+  category String
+  amount Int
+  @@unique([userId,month,category])
+}
+model Rule {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  title String
+  amount Int
+  category String
+  payment String
+  nextDate String
+  cadence String
+  anchor Int
+  @@index([userId,nextDate])
+}
+model Attempt {
+  key String @id
+  count Int
+  expires DateTime
+  @@index([expires])
+}
