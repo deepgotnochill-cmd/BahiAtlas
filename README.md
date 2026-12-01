@@ -1,6 +1,8 @@
-# ExpenseIQ
+# Bahi Atlas
 
-ExpenseIQ is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs matte-black surfaces with glossy graphite and brushed titanium accents, original engraved ledger artwork, and responsive charts.
+Bahi Atlas is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs matte-black surfaces with glossy graphite and brushed titanium accents, original engraved ledger artwork, and responsive charts.
+
+The name pairs *bahi*, an Indian account book, with *atlas*, a collection of maps. It describes the two jobs of a personal ledger: keeping a record and helping you find your way through the month.
 
 ## Run the full application
 

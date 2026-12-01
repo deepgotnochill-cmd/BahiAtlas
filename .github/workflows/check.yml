@@ -1,4 +1,4 @@
-name: ExpenseIQ checks
+name: Bahi Atlas checks
 on: [push, pull_request]
 jobs:
   verify:

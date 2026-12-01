@@ -10,11 +10,11 @@ const script=(await get("public/scene-controls.js"))+"\n"+finance.replace(/^expo
 function showRoute(){
  const inApp=paths.includes("/"+location.hash.slice(1));
  document.getElementById("home").hidden=inApp;document.getElementById("app").hidden=!inApp;
- document.title=inApp?sections[paths.indexOf("/"+location.hash.slice(1))]+" · ExpenseIQ":"ExpenseIQ — Your money, in focus.";
+ document.title=inApp?sections[paths.indexOf("/"+location.hash.slice(1))]+" · Bahi Atlas":"Bahi Atlas — Your money, in focus.";
  if(!inApp&&["#features","#developer"].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash).scrollIntoView());
 }
 addEventListener("hashchange",showRoute);showRoute();`;
-const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ExpenseIQ</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';
+const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bahi Atlas</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';
 const media = [
  ["deep.webp","image/webp"],["scene-poster.webp","image/webp"],["design-scene.mp4","video/mp4"]
 ];

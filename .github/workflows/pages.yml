@@ -1,4 +1,4 @@
-name: Publish ExpenseIQ to GitHub Pages
+name: Publish Bahi Atlas to GitHub Pages
 on:
   push:
     branches: [main]
