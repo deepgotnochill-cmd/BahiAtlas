@@ -5,9 +5,9 @@ const features = [
 ];
 
 const leaves = [
-  { tab: "Record", title: "Trace every rupee.", link: "View transactions", route: "transactions", mark: "₹" },
-  { tab: "Reserve", title: "Give bills their space.", link: "View recurring bills", route: "recurring", mark: "≋" },
-  { tab: "Rehearse", title: "Try the spend first.", link: "See my daily budget", route: "dashboard", mark: "÷" }
+  { tab: "Record", title: "Trace every rupee.", link: "View transactions", route: "transactions" },
+  { tab: "Reserve", title: "Give bills their space.", link: "View recurring bills", route: "recurring" },
+  { tab: "Rehearse", title: "Try the spend first.", link: "See my daily budget", route: "dashboard" }
 ];
 
 export function landing(workspace = "/showcase/index.html", join = "/signup", signin = "/signin", local = false) {
@@ -15,8 +15,8 @@ export function landing(workspace = "/showcase/index.html", join = "/signup", si
   const routeLink = (route: string) => local ? (workspace === "#dashboard" ? "" : workspace) + "#" + route : "/" + route;
   const brand = '<img src="/icon.svg" alt="">Bahi <span>Atlas</span>';
   const tabs = leaves.map(({tab,route}, index) => `<label class="fold-tab"><input type="radio" name="cover-view" value="${route}" ${index === 0 ? "checked" : ""}><span>${tab}</span></label>`).join("");
-  const sheets = leaves.map(({route,title,link,mark}) => `<div class="fold-sheet sheet-${route}">
-    <span class="fold-art" aria-hidden="true">${mark}</span><div class="fold-bottom"><h2>${title}</h2>
+  const sheets = leaves.map(({route,title,link}) => `<div class="fold-sheet sheet-${route}">
+    <div class="fold-bottom"><h2>${title}</h2>
     <a href="${routeLink(route)}">${link} <span aria-hidden="true">↗</span></a></div></div>`).join("");
   const cards = features.map(({title,text,icon,route}) => `<a class="feature-card" href="${routeLink(route)}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>
@@ -28,15 +28,22 @@ export function landing(workspace = "/showcase/index.html", join = "/signup", si
     <div class="navright">${local ? "" : '<a class="textlink" href="'+signin+'">Sign in</a>'}<a class="btn primary sm" href="${destination}">${local ? "Open workspace" : "Get started"}</a></div>
   </div></header><main>
   <section class="wrap hero"><div class="hero-copy"><div class="eyebrow"><span class="dash"></span> Personal finance / INR</div>
-    <h1>Where did my<br><em>money go?</em></h1><p>Track the metro fare, the monthly rent, and everything in between. See what's left before your next payment.</p>
+    <h1>What’s left<br><em>this month?</em></h1><p>Track the metro fare, the monthly rent, and everything in between. See what's left before your next payment.</p>
     <div class="ctas"><a class="btn primary" href="${destination}">${local ? "Open my ledger" : "Create my ledger"}</a><a class="btn secondary" href="${local ? "#features" : workspace}">${local ? "Explore features" : "Try in this browser"}</a></div></div>
-    <fieldset class="fold"><legend class="visually-hidden">Explore the ledger</legend>${tabs}${sheets}</fieldset>
+    <fieldset class="fold"><legend class="visually-hidden">Explore the ledger</legend>${tabs}<ledger-leaves class="fold-photo"><img src="/media/indigo-bahi.webp" width="1080" height="720" fetchpriority="high" alt="Indigo cloth ledger tied with marigold thread, with a woven diamond border">
+      <div class="paper calendar-leaf"><div class="paper-head"><span>Pocket calendar</span><span>IST</span></div>
+        <strong data-calendar-month></strong><div class="calendar-grid" data-calendar-grid></div></div>
+      <div class="paper slip-leaf"><div class="paper-head"><span>Spending slip</span><span>INR</span></div>
+        <label>Money left for the month<input data-amount inputmode="decimal" placeholder="₹ 0.00" autocomplete="off"></label>
+        <div class="slip-total"><span>Per day for the next <b data-days></b></span><output aria-live="polite">—</output></div></div>
+    </ledger-leaves>${sheets}</fieldset>
   </section>
+  <div class="loom-rule" aria-hidden="true"></div>
   <section id="features" class="wrap features"><div class="feature-heading"><div class="eyebrow"><span class="dash"></span> Your workspace</div><h2>One ledger for the whole month.</h2></div><div class="feature-grid">${cards}</div></section>
   <section id="developer" class="wrap maker" aria-labelledby="maker-heading">
     <div class="maker-credit"><img src="/media/deep.webp" width="144" height="144" alt="Deep Datta Chaudhury" loading="lazy"><div><span class="eyebrow">The developer</span><h2 id="maker-heading">Deep Datta Chaudhury</h2><a href="https://github.com/deepgotnochill-cmd">GitHub profile ↗</a></div></div>
     <div class="maker-note"><p>The name comes from <i>bahi</i>, a traditional Indian account book. I built Bahi Atlas after moving from Siliguri to Delhi for college. I wanted to see what was left after rent, metro rides, and meals before deciding what to spend next.</p>
-    <details class="motion-note"><summary>Watch the design reference</summary><video controls playsinline muted preload="none" poster="/media/scene-poster.webp" aria-label="Motion design reference showing sliding editorial layouts" src="/media/design-scene.mp4"></video></details></div>
+    </div>
   </section></main>
   <footer class="wrap"><a class="brand" href="/">${brand}</a><a href="#developer">Meet the developer ↑</a></footer></div>`;
 }

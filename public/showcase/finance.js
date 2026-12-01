@@ -1,6 +1,6 @@
 export const categories = ["Food", "Transport", "Rent/PG", "College", "Shopping", "Bills", "Subscriptions", "Health", "Entertainment", "Travel", "Family", "Miscellaneous"]         ;
 export const payments = ["UPI", "Cash", "Debit card", "Credit card", "Bank transfer"]         ;
-export const colors = ["#e5e5e5", "#8d9fab", "#aa91ac", "#c6ae8d", "#868686", "#c58e91", "#a4a1bf", "#bba5a0", "#7987a6", "#aaa29a", "#bcadbd", "#929397"];
+export const colors = ["#edb963", "#8bb5ed", "#e28c80", "#9ed1bf", "#bf9ae2", "#e5a96d", "#97a1e8", "#e5a3c3", "#60b9c6", "#d6ce83", "#c49f91", "#a7acbd"];
 export const sections = ["Dashboard", "Transactions", "Analytics", "Budgets", "Recurring expenses", "Settings"]         ;
 export const paths = ["/dashboard", "/transactions", "/analytics", "/budgets", "/recurring", "/settings"];
                        

@@ -1,6 +1,6 @@
 # Bahi Atlas
 
-Bahi Atlas is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs matte-black surfaces with glossy graphite and brushed titanium accents, original engraved ledger artwork, and responsive charts.
+Bahi Atlas is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs deep indigo with marigold, madder and ivory. The compass emblem combines a directional needle with a stepped textile border.
 
 The name pairs *bahi*, an Indian account book, with *atlas*, a collection of maps. It describes the two jobs of a personal ledger: keeping a record and helping you find your way through the month.
 
@@ -39,7 +39,7 @@ Recurring rules catch up when an authenticated user opens a workspace or reloads
 
 On the current month's dashboard, enter a possible purchase to see the daily amount remaining through month end. The estimate deducts all recorded expenses and upcoming recurring payments from the overall budget, then divides the remainder across the days left, including today. A negative result shows the shortfall. Trying an amount never creates a transaction.
 
-The landing cover has three keyboard-selectable views linking to transactions, recurring payments, and the planner. The developer section includes Deep’s portrait and an optional motion reference with native playback controls. GitHub Pages serves the footage on demand. The downloadable preview embeds the media for offline use.
+The landing cover opens into a pocket calendar for the current month in India and a spending slip. Enter an amount to divide it across the remaining days, including today. The slip runs locally and does not create transactions. The portable preview includes the ledger artwork and developer portrait for offline use.
 
 ## Implementation
 

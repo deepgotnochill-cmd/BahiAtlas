@@ -2,11 +2,11 @@ import {readFile,writeFile,mkdir,cp} from "node:fs/promises";
 import {landing} from "../lib/landing.ts";
 const root=new URL("../",import.meta.url);
 const get=p=>readFile(new URL(p,root),"utf8");
-const [theme,extra,logo,statement,finance,demo]=await Promise.all(["public/theme.css","public/showcase/demo.css","public/icon.svg","public/statement.svg","public/showcase/finance.js","public/showcase/demo.js"].map(get));
+const [theme,extra,logo,finance,demo]=await Promise.all(["public/theme.css","public/showcase/demo.css","public/icon.svg","public/showcase/finance.js","public/showcase/demo.js"].map(get));
 const svg=s=>"data:image/svg+xml;base64,"+Buffer.from(s).toString("base64");
-const home=landing("#dashboard","","",true).replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"').replaceAll('src="/statement.svg"','src="'+svg(statement)+'"');
+const home=landing("#dashboard","","",true).replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
 const app=demo.replace(/^import [^\n]+\n/,"").replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
-const script=(await get("public/scene-controls.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+app+`
+const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+app+`
 function showRoute(){
  const inApp=paths.includes("/"+location.hash.slice(1));
  document.getElementById("home").hidden=inApp;document.getElementById("app").hidden=!inApp;
@@ -14,9 +14,9 @@ function showRoute(){
  if(!inApp&&["#features","#developer"].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash).scrollIntoView());
 }
 addEventListener("hashchange",showRoute);showRoute();`;
-const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bahi Atlas</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';
+const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151434"><link rel="icon" href="'+svg(logo)+'"><title>Bahi Atlas</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';
 const media = [
- ["deep.webp","image/webp"],["scene-poster.webp","image/webp"],["design-scene.mp4","video/mp4"]
+ ["deep.webp","image/webp"],["indigo-bahi.webp","image/webp"]
 ];
 await mkdir(new URL("dist/pages/",root),{recursive:true});
 await cp(new URL("public/media/",root),new URL("dist/pages/media/",root),{recursive:true});
