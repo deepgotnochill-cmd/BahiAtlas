@@ -26,4 +26,4 @@ for(const [name,type] of media){
  const bytes=await readFile(new URL("public/media/"+name,root));
  offline=offline.replaceAll('/media/'+name,'data:'+type+';base64,'+bytes.toString("base64"));
 }
-await writeFile(new URL("dist/ExpenseIQ-Preview.html",root),offline);
+await writeFile(new URL("dist/BahiAtlas-Preview.html",root),offline);

@@ -1,8 +1,109 @@
-# Bahi Atlas
+<div align="center">
 
-Bahi Atlas is an INR expense workspace for students and young professionals. Record a metro fare, check how much of a food budget remains, or schedule the next PG rent payment. The interface pairs deep indigo with marigold, madder and ivory. The compass emblem combines a directional needle with a stepped textile border.
+# bahi atlas.
 
-The name pairs *bahi*, an Indian account book, with *atlas*, a collection of maps. It describes the two jobs of a personal ledger: keeping a record and helping you find your way through the month.
+**Every rupee has a story. Know yours.**
+
+A modern personal finance ledger rooted in Indian bookkeeping traditions.
+
+[Explore the product](https://deepgotnochill-cmd.github.io/BahiAtlas/) &nbsp; / &nbsp; [Development activity](https://github.com/deepgotnochill-cmd/BahiAtlas/commits/main/) &nbsp; / &nbsp; [Share feedback](https://github.com/deepgotnochill-cmd/BahiAtlas/issues)
+
+![Status](https://img.shields.io/badge/status-in_active_development-34395e?style=flat-square)
+![Checks](https://github.com/deepgotnochill-cmd/BahiAtlas/actions/workflows/check.yml/badge.svg)
+![Origin](https://img.shields.io/badge/built_in-India-c19a57?style=flat-square)
+
+</div>
+
+---
+
+## Money, with meaning.
+
+Moving to Delhi for college made me realise how quickly everyday expenses can become difficult to understand. Metro fares, food, rent, subscriptions and small purchases add up, often without us noticing.
+
+Bahi Atlas grew out of that experience.
+
+The idea is simple: managing money should feel intentional, approachable and personal, rather than overwhelming.
+
+Bahi Atlas is being developed as an independent personal finance product, starting with the everyday financial needs of students and young professionals in India.
+
+### The name
+
+**Bahi** is inspired by the traditional Indian account book.
+
+**Atlas** represents direction, discovery and understanding.
+
+Together, they represent a ledger that does more than record numbers. It helps people understand where their money goes and plan where it should go next.
+
+## The experience
+
+| Capability | Purpose |
+| :--- | :--- |
+| Personal ledger | Record and organise everyday expenses. |
+| Spending intelligence | Understand spending patterns and monthly trends. |
+| Budgets | Set meaningful spending limits. |
+| Recurring payments | Keep track of predictable financial commitments. |
+| Purchase planner | Understand the impact of a purchase before making it. |
+| Data export | Retain a portable CSV copy of transaction records. |
+| Personal accounts | Maintain separate ledgers in the full-stack edition. |
+
+## Two editions, one vision
+
+| | Browser edition | Full-stack edition |
+| :--- | :--- | :--- |
+| Availability | GitHub Pages | Self-hosted application |
+| Storage | Local browser storage | PostgreSQL |
+| Authentication | Not required | Account-based |
+| Cross-device access | No | Supported through a hosted server |
+
+The public browser edition is an accessible starting point. The full-stack architecture provides the foundation for a more complete personal finance platform.
+
+## Built differently
+
+- Indian ledger-inspired design, with indigo, ivory and textile detailing.
+- No fabricated transactions or pre-filled financial history.
+- Shared financial calculations across the browser and full-stack editions.
+- Integer-based monetary calculations for accuracy.
+- Accessible interactions and reduced-motion support.
+- Financial clarity over unnecessary complexity.
+
+## Technology
+
+| Layer | Technology |
+| :--- | :--- |
+| Application | Next.js, React, TypeScript |
+| Interface | Tailwind CSS, Radix UI, Framer Motion |
+| Analytics | Recharts |
+| Backend | Next.js server routes |
+| Database | PostgreSQL, Prisma |
+| Authentication | NextAuth |
+| Validation | Zod |
+| Automation | GitHub Actions |
+
+
+## Product documents
+
+- [Product vision](docs/VISION.md)
+- [Brand identity](docs/BRAND.md)
+- [Product roadmap](docs/ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Release management](docs/RELEASES.md)
+- [Technical architecture](docs/ARCHITECTURE.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Privacy and data handling](docs/PRIVACY.md)
+- [Security policy](SECURITY.md)
+- [Contribution guidelines](CONTRIBUTING.md)
+
+## Development status
+
+Bahi Atlas is in active development.
+
+The current focus is improving reliability, refining the product experience and building a sustainable foundation for future expansion.
+
+Features may evolve as the product matures. The public browser edition should not be confused with a fully hosted financial service.
+
+---
+
+# Developer documentation
 
 ## Run the full application
 
@@ -18,7 +119,7 @@ Use Node.js 22.18+ and PostgreSQL 16. Docker Compose starts a local database, or
 
 Visitors start with an empty ledger. Transactions, budgets and schedules appear only after a visitor creates them. The browser edition stores records locally on that device. Clearing browser site data removes those records. Export CSV from Transactions to keep a copy. The full-stack edition uses private accounts and PostgreSQL.
 
-Open the included ExpenseIQ-Preview.html for the self-contained preview. To rebuild it, run `node scripts/build-demo.mjs`. The Pages workflow publishes this file as index.html. Its links and assets work under the repository path without a domain or CDN. In GitHub Settings → Pages, select GitHub Actions as the build source, then push to main or run the Pages workflow. GitHub Pages serves the browser edition. Deploy the Next.js app separately to enable sign-in and cross-device access.
+Open the included BahiAtlas-Preview.html for the self-contained preview. To rebuild it, run `node scripts/build-demo.mjs`. The Pages workflow publishes this file as index.html. Its links and assets work under the repository path without a domain or CDN. In GitHub Settings → Pages, select GitHub Actions as the build source, then push to main or run the Pages workflow. GitHub Pages serves the browser edition. Deploy the Next.js app separately to enable sign-in and cross-device access.
 
 ## Workspace
 
@@ -56,4 +157,26 @@ Run `npm test` for finance regression tests and `npm run typecheck` for applicat
 
 Deploy the full app to a Node-capable Next.js host, such as Vercel, with a managed PostgreSQL database. Configure DATABASE_URL, a stable NEXTAUTH_SECRET, and NEXTAUTH_URL matching the production HTTPS origin. Use `npm run db:migrate` once per release against that database before starting the new app. For a pooled provider, run migrations with its direct database connection. Commit the package-lock.json generated by the first connected npm install and use npm ci in CI afterward. Apply the hosting provider’s edge abuse limits to registration and sign-in. The static dist directory can be hosted separately for the browser ledger.
 
-Built for Deep Datta Chaudhury’s portfolio.
+---
+
+## The builder
+
+**Deep Datta Chaudhury**
+
+Building at the intersection of software engineering, design and everyday problems.
+
+Bahi Atlas is an independent product initiative, developed in India with a long-term vision for accessible personal finance.
+
+[GitHub](https://github.com/deepgotnochill-cmd)
+
+---
+
+<div align="center">
+
+**bahi atlas.**
+
+Rooted in tradition. Designed for tomorrow.
+
+Est. 2026
+
+</div>
