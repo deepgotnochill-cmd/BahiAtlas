@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
+import {previewPurchase,amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
 const base={name:"Test",email:"",expenses:[],budgets:[],rules:[]};
 function purchase(id,date,amount,category="Food"){return {id,title:id,amount,date,category,payment:"UPI",note:"",location:"Delhi"};}
 test("money parsing preserves individual paise and rejects malformed inputs",()=>{
@@ -22,4 +22,19 @@ test("new ledgers are independent and contain no financial records",()=>{
  assert.deepEqual(second.expenses,[]); assert.deepEqual(second.budgets,[]);assert.deepEqual(second.rules,[]);
  const r=report(second,"2026-10","2026-10-31");
  assert.equal(r.total,0);assert.equal(r.rows.length,0);assert.equal(r.groups.length,0);
+});
+test("rehearsal reserves only upcoming installments in the selected current month",()=>{
+ const rule=(nextDate,cadence,amount)=>({nextDate,cadence,amount,anchor:Number(nextDate.slice(-2))});
+ const ledger={...base,rules:[rule("2028-02-16","Weekly",120),rule("2028-02-29","Monthly",360),rule("2028-03-01","Weekly",99)]};
+ assert.deepEqual(report(ledger,"2028-02","2028-02-15").plan,{days:15,reserved:600});
+ assert.deepEqual(report(ledger,"2028-02","2028-02-29").plan,{days:1,reserved:0});
+ assert.equal(report(ledger,"2028-01","2028-02-15").plan,null);
+});
+test("rehearsal handles rupees, rounding, overspend, zero, and invalid input",()=>{
+ assert.equal(previewPurchase(10000,3,""),money(3333)+" per day");
+ assert.equal(previewPurchase(10000,3,"0.00"),money(3333)+" per day");
+ assert.equal(previewPurchase(10000,3,"39.97"),money(2001)+" per day");
+ assert.equal(previewPurchase(100,1,"1.01"),money(1)+" over budget");
+ assert.equal(previewPurchase(-100,1,""),money(100)+" over budget");
+ assert.match(previewPurchase(100,1,"2e2"),/Enter a positive/);
 });

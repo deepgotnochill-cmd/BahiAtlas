@@ -10,4 +10,4 @@ const shell=(title,body,script="")=>'<!doctype html><html lang="en-IN"><head><me
 await writeFile(file("public/showcase/index.html"),shell("Browser ledger · ExpenseIQ",'<div id="app"></div><dialog id="editor" class="native-dialog"></dialog><noscript>Enable JavaScript to use the browser ledger.</noscript>','<script type="module" src="/showcase/demo.js"></script>'));
 await mkdir(file("dist/"),{recursive:true});
 await cp(file("public/"),file("dist/"),{recursive:true});
-await writeFile(file("dist/index.html"),shell("ExpenseIQ — Your money, in focus.",landing("/showcase/index.html","","",true)));await import("./portable-preview.mjs");
+await writeFile(file("dist/index.html"),shell("ExpenseIQ — Your money, in focus.",landing("/showcase/index.html","","",true),'<script defer src="/scene-controls.js"></script>'));await import("./portable-preview.mjs");

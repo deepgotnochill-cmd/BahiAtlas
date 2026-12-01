@@ -33,6 +33,12 @@ Amounts use integer paise in PostgreSQL. Dates are calendar days. India time det
 
 Recurring rules catch up when an authenticated user opens a workspace or reloads ledger data. A January 31 monthly payment clamps to February’s last day and resumes on March 31. A database transaction locks due schedules before advancing them. A unique occurrence key provides a second duplicate guard. Deleting a posted expense does not rewind a schedule. No scheduler needs to stay online.
 
+## Before I spend
+
+On the current month's dashboard, enter a possible purchase to see the daily amount remaining through month end. The estimate deducts all recorded expenses and upcoming recurring payments from the overall budget, then divides the remainder across the days left, including today. A negative result shows the shortfall. Trying an amount never creates a transaction.
+
+The landing cover has three keyboard-selectable views linking to transactions, recurring payments, and the planner. The developer section includes Deep’s portrait and an optional motion reference with native playback controls. GitHub Pages serves the footage on demand. The downloadable preview embeds the media for offline use.
+
 ## Implementation
 
 - Next.js App Router and TypeScript serve the landing page, authentication screens and protected routes.

@@ -77,7 +77,24 @@ export function report(ledger: Ledger, month: string, asOf = today()) {
     const estimated = asOf < month + "-01" ? 0 : Math.round(spentToDate * Number(end.slice(-2)) / Number(cutoff.slice(-2)));
     const trend = Array.from({ length: 6 }, (_, i) => { const key = monthOffset(month, i - 5); return { name: monthName(key, true), value: sum(all.filter(r => r.date.startsWith(key))) }; });
     const weeks = Array.from({ length: Math.ceil(Number(end.slice(-2)) / 7) }, (_, i) => ({ name: "Week " + (i + 1), value: sum(rows.filter(r => Math.floor((Number(r.date.slice(-2)) - 1) / 7) === i)) }));
-    return { rows, total, budget, groups, comparison, estimated, trend, weeks, todaySpend: sum(all.filter(r => r.date === asOf)), weekSpend: sum(all.filter(r => r.date >= offsetDay(asOf, -6) && r.date <= asOf)) };
+    const plan = month === asOf.slice(0, 7) ? {
+        days: Number(end.slice(-2)) - Number(asOf.slice(-2)) + 1,
+        reserved: ledger.rules.reduce((sum, rule) => {
+            for (let due = rule.nextDate; due > asOf && due <= end; due = nextOccurrence(due, rule.cadence, rule.anchor))
+                sum += rule.amount;
+            return sum;
+        }, 0)
+    } : null;
+    return { plan, rows, total, budget, groups, comparison, estimated, trend, weeks, todaySpend: sum(all.filter(r => r.date === asOf)), weekSpend: sum(all.filter(r => r.date >= offsetDay(asOf, -6) && r.date <= asOf)) };
+}
+export function previewPurchase(available: number, days: number, input: string) {
+    let purchase = 0;
+    if (input.trim() && !/^0+([.]0{1,2})?$/.test(input.trim())) {
+        try { purchase = amountInPaise(input); }
+        catch { return "Enter a positive rupee amount with up to two decimal places."; }
+    }
+    const left = available - purchase;
+    return left < 0 ? money(-left) + " over budget" : money(Math.floor(left / days)) + " per day";
 }
 export function csv(rows: Expense[]) {
     const cell = (input: string) => { const text = /^[\s]*[=+@-]|^[\t\r\n]/.test(input) ? "'" + input : input; return '"' + text.replace(/"/g, '""') + '"'; };

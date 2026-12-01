@@ -1,4 +1,4 @@
-import {emptyLedger,today,report,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
+import {emptyLedger,today,report,previewPurchase,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
 const root=document.querySelector("#app"), dialog=document.querySelector("#editor");
 const key="expenseiq.ledger.v2:"+location.pathname, now=today();
 let data,storageUsable=true;
@@ -45,17 +45,29 @@ function insights(r){
  ["Today / last 7 days",money(r.todaySpend)+" / "+money(r.weekSpend),"Across all categories"],
  ["Month-end estimate",money(r.estimated),"Based on spending pace"]].map(([a,b,c])=>'<div class="tile"><h3>'+escape(a)+'</h3><strong>'+escape(b)+'</strong><small>'+escape(c)+'</small></div>').join("")+'</div>');
 }
+function purchasePanel(r) {
+ if (!r.plan) return "";
+ const {days,reserved}=r.plan;
+ const available=r.budget-r.total-reserved;
+ const tool=r.budget
+   ? '<div class="trial"><label>Possible purchase (₹)<input id="trial-amount" inputmode="decimal" placeholder="0.00"></label><output id="trial-result" aria-live="polite">'+previewPurchase(available,days,"")+'</output><small>Preview only · your ledger stays as recorded</small></div>'
+   : btn("Set monthly budget","monthly-budget");
+ const note=r.budget
+   ? money(reserved)+" set aside for scheduled bills. "+days+(days===1?" day":" days")+" left including today."
+   : "Set an overall monthly budget to see how a purchase changes what you can spend each day.";
+ return '<section class="panel rehearsal" data-available="'+available+'" data-days="'+days+'"><div><h2>Before I spend</h2><p>'+note+'</p></div>'+tool+'</section>';
+}
 function render(){
  const page=section(),idx=paths.indexOf("/"+page),label=sections[idx],r=report(data,month,now);
  const nav=sections.map((s,i)=>'<a href="#'+paths[i].slice(1)+'" '+(idx===i?'aria-current="page"':'')+'>'+ico(i)+s+'</a>').join("");
  let body="";
  if(page==="dashboard"||page==="analytics"){
- body='<div class="metrics">'+metric("Total spent",money(r.total),r.rows.length+" transactions")+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget-r.total):"—","After recorded expenses")+'</div>'+chartPair(panel("Spending trend",trend(r.trend),"<small>Last 6 months</small>"),panel("Category breakdown",breakdown(r)));
+ body=(page==="dashboard"?purchasePanel(r):"")+'<div class="metrics">'+metric("Total spent",money(r.total),r.rows.length+" transactions")+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget-r.total):"—","After recorded expenses")+'</div>'+chartPair(panel("Spending trend",trend(r.trend),"<small>Last 6 months</small>"),panel("Category breakdown",breakdown(r)));
  if(page==="dashboard")body+=panel("Recent transactions",table(r.rows.slice(0,5)),'<a class="textlink" href="#transactions">View all</a>');
  else body+=chartPair(panel("Weekly spend",r.weeks.map(w=>'<div class="week-bar"><span>'+w.name+'</span><div class="meters"><span style="width:'+w.value/Math.max(1,...r.weeks.map(k=>k.value))*100+'%"></span></div><b>'+money(w.value)+'</b></div>').join("")),panel("Budget vs actual",budgetBars(r)));
  body+=insights(r);
  if(!data.expenses.length && page==="dashboard"){
-   body='<section class="first-entry"><div><div class="eyebrow">Getting started</div><h2>Your first expense.</h2><p>Log a payment to see your spending by category and month.</p>'+btn("Record a payment","add","primary")+'</div><span aria-hidden="true" class="entry-mark">₹</span></section><div class="metrics">'+metric("Total spent",money(0),"No transactions yet")+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget):"—","After recorded expenses")+'</div>';
+   body='<section class="first-entry"><div><div class="eyebrow">Getting started</div><h2>Your first expense.</h2><p>Log a payment to see your spending by category and month.</p>'+btn("Record a payment","add","primary")+'</div><span aria-hidden="true" class="entry-mark">₹</span></section>'+purchasePanel(r)+'<div class="metrics">'+metric("Total spent",money(0),"No transactions yet")+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget):"—","After recorded expenses")+'</div>';
  }
  }else if(page==="transactions")body=panel("Transactions",'<div class="filters"><input id="search" aria-label="Search transactions" placeholder="Search title, note, or location" value="'+escape(query)+'"><select id="category" aria-label="Category filter">'+options(["All",...categories],category)+'</select></div><div id="results">'+table(filtered(r))+'</div>',btn("Export CSV","export"));
  else if(page==="budgets")body=panel("Monthly limits",budgetBars(r,true),"<small>Spent / limit</small>");
@@ -95,13 +107,17 @@ function edit(kind,row){
 root.addEventListener("click",e=>{
  const button=e.target.closest("[data-act]");if(!button)return;
  const {act,kind,id}=button.dataset;
+ if(act==="monthly-budget")edit("budget");
  if(act==="add")edit(section()==="budgets"?"budget":section()==="recurring"?"rule":"expense");
  if(act==="edit")edit(kind,source(kind).find(r=>r.id===id));
  if(act==="delete"){const rows=source(kind),i=rows.findIndex(r=>r.id===id);if(i<0)return;openDialog("Delete "+(rows[i].title||rows[i].category)+"?","<p>This removes the selected record from this ledger.</p>","Delete",()=>{rows.splice(i,1);save("Record deleted.");});}
  if(act==="export"){const url=URL.createObjectURL(new Blob([csv(filtered(report(data,month,now)))],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="ExpenseIQ-"+month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 });
 root.addEventListener("change",e=>{const el=e.target;if(el.id==="mobile-nav")location.hash=paths[sections.indexOf(el.value)].slice(1);if(el.id==="month"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(el.value)){month=el.value;message="";render();}if(el.id==="category"){category=el.value;render();}});
-root.addEventListener("input",e=>{if(e.target.id==="search"){query=e.target.value;document.querySelector("#results").innerHTML=table(filtered(report(data,month,now)));}});
+root.addEventListener("input",e=>{if(e.target.id==="trial-amount"){
+ const {available,days}=e.target.closest(".rehearsal").dataset;
+ document.getElementById("trial-result").textContent=previewPurchase(Number(available),Number(days),e.target.value);
+ }if(e.target.id==="search"){query=e.target.value;document.querySelector("#results").innerHTML=table(filtered(report(data,month,now)));}});
 root.addEventListener("submit",e=>{if(e.target.id==="profile"){e.preventDefault();const name=String(new FormData(e.target).get("name")).trim();if(!name)return;data.name=name;save("Profile updated.");}});
 window.addEventListener("hashchange",()=>{message="";query="";category="All";render();window.scrollTo(0,0);});
 window.addEventListener("storage",e=>{

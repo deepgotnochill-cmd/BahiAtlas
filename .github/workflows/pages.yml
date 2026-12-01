@@ -25,12 +25,10 @@ jobs:
         run: |
           node --test tests/finance.test.mjs
           node scripts/build-demo.mjs
-          mkdir pages
-          cp dist/ExpenseIQ-Preview.html pages/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: pages
+          path: dist/pages
       - name: Deploy
         id: release
         uses: actions/deploy-pages@v4
