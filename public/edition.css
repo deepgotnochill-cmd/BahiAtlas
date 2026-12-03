@@ -137,3 +137,79 @@ label,.side-nav [aria-current=page] svg {color:var(--ink)}
   @keyframes open-leaf {from {transform:rotateY(-32deg) translateX(9%);opacity:.1} to {transform:rotateY(0);opacity:1}}
 }
 @media(max-width:760px) {.fold-photo {aspect-ratio:1.85;min-height:177px}}
+/* Zenzi edition — four painted leaves in a gilt arcade. */
+:root {--bg:#0e1030;--surface:#1c2049;--edge:#454878;--marigold:#ffd38d}
+.edition,.shell {
+  background:radial-gradient(ellipse at 79% 14%,#343b87 0,transparent 39%),
+    radial-gradient(ellipse at 4% 45%,#222867,transparent 48%),#0e1030;
+}
+.topbar,.appbar,.sidebar {background:linear-gradient(115deg,#1b1e47,#0d1032 72%);border-color:#ffffff20}
+.primary {
+  background:linear-gradient(170deg,#ffe7b3,#f6bd68 80%);
+  box-shadow:inset 0 1px #fff6cf,0 5px 18px #08091d40;
+}
+.edition .hero {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:4%;padding-block:clamp(40px,5.4vw,92px)}
+.edition .hero h1 {font-size:clamp(48px,7.25vw,104px);line-height:1.02}
+.edition .hero-copy>p {line-height:1.65;max-width:38ch}
+.folio {
+  position:relative;min-width:0;margin:0;padding:0 0 77px;border:0;
+  display:flex;gap:clamp(5px,.8vw,14px);align-items:end;
+}
+.folio::before {
+  content:"";position:absolute;inset:-6% 0 12%;pointer-events:none;
+  background:repeating-conic-gradient(from 4deg,#ffde9c38 0 .25deg,transparent .35deg 5deg);
+  mask-image:radial-gradient(ellipse,#000 12%,transparent 71%);
+}
+.arch {
+  flex:1 1 0%;height:clamp(215px,26vw,360px);position:relative;min-width:0;
+  margin:0;overflow:hidden;cursor:pointer;border-radius:500px 500px 12px 12px;
+  border:1px solid #d8b67794;box-shadow:0 14px 26px #06071f52;
+}
+.arch img,.arch::before,.arch::after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arch img {opacity:.67;object-position:50% 32%}
+.arch::before,.arch::after {content:"";pointer-events:none;z-index:1}
+.arch::before {background:linear-gradient(130deg,#fff7d435,transparent 37%),linear-gradient(transparent 65%,#090820bd)}
+.arch::after {inset:5px;width:auto;height:auto;border:1px solid #ffecb28c;border-radius:inherit}
+.arch span {position:absolute;bottom:17px;left:50%;transform:translateX(-50%);z-index:2;font:italic 17px Georgia;color:white}
+.arch:has(:checked) {flex-grow:5;height:clamp(284px,33vw,466px);border-color:#ffd88e}
+.arch:has(:focus-visible) {outline:3px solid #fff;outline-offset:3px}
+.arch:is(:hover,:has(:checked)) img {opacity:1}
+.imprint {display:none;position:absolute;inset:auto 0 0;min-height:61px;text-align:center}
+.arch:has(:checked)+.imprint {display:grid;gap:5px;align-content:start}
+.imprint>a {color:#ffdc9e;font:21px Georgia,serif}
+.imprint small {font-size:12px;line-height:1.5;color:#ddd8eb}
+.imprint a:hover,.imprint small a {text-decoration:underline;text-underline-offset:3px}
+.desk {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:4%;align-items:center;margin-top:32px}
+.desk .feature-grid {display:grid;grid-template-columns:1fr;margin:0}
+.desk .feature-card {padding:22px 40px 22px 48px;background:transparent;border:0;border-radius:0}
+.desk .feature-card+.feature-card {border-top:1px solid #ffffff26}
+.desk .feature-card svg {position:absolute;left:4px;top:23px}
+.desk .feature-card h3 {margin:0 0 6px;font:26px Georgia,serif}
+.desk .feature-card p {max-width:44ch}
+.desk .feature-card:hover {background:#ffffff08}
+.desk .fold {border-radius:16px;box-shadow:0 15px 45px #07091e55}
+.panel,.metric,.first-entry,.tile,.rehearsal {
+  background-image:linear-gradient(155deg,#9eafff1c,transparent 53%);
+  box-shadow:inset 0 1px #ffffff12,0 8px 24px #07091f26;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .arch {transition:flex-grow .65s cubic-bezier(.22,.8,.21,1),height .55s ease}
+  .arch img {transition:opacity .35s}
+  .arch:has(:checked)+.imprint,.folio {animation:ink-arrive .55s ease-out both}
+  .brand img,.entry-mark {animation:turn-seal 1.15s cubic-bezier(.22,.65,.29,1)}
+  .brand:is(:hover,:focus-visible) img {animation:turn-again .9s ease-in-out}
+  @keyframes turn-seal {from {transform:perspective(280px) rotateY(-360deg)}}
+  @keyframes turn-again {from {transform:perspective(280px) rotateY(360deg)}}
+}
+@media(max-width:850px) {
+  .edition .hero,.desk {grid-template-columns:minmax(0,1fr);gap:30px}
+  .edition .hero {padding-block:34px}
+  .edition .hero h1 {font-size:clamp(54px,13vw,86px)}
+  .folio {width:min(100%,540px);justify-self:center;padding-bottom:86px}
+  .arch {height:clamp(175px,56vw,300px)}
+  .arch:has(:checked) {height:clamp(240px,75vw,390px)}
+  .imprint {min-height:69px}
+  .desk .fold {grid-row:1}
+  .desk .feature-card {padding-right:28px}
+  .desk .feature-card::after {right:4px}
+}

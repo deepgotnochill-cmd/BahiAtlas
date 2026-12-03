@@ -10,9 +10,25 @@ const leaves = [
   { tab: "Rehearse", title: "Try the spend first.", link: "See my daily budget", route: "dashboard" }
 ];
 
+const collection = [
+  ["akbar", "Akbar’s court", "Akbarnama · Mughal painting", "Court_of_Akbar_from_Akbarnama.jpg"],
+  ["shah", "Shah Jahan", "Bichitr · c. 1630 · Detail", "%27Jujhar_Singh_Bundela_Kneels_in_Submission_to_Shah_Jahan%27%2C_painted_by_Bichitr%2C_c._1630%2C_Chester_Beatty_Library_%28cropped2%29.jpg"],
+  ["lion", "Ashoka’s Lion Capital", "Sarnath · c. 250 BCE", "Sarnath_capital.jpg"],
+  ["krishna", "Krishna lifting Govardhan", "National Museum · New Delhi", "Krishna_Lifting_Mount_Govardhan_-_Google_Art_Project.jpg"]
+];
+
 export function landing(workspace = "/showcase/index.html", join = "/signup", signin = "/signin", local = false) {
   const destination = local ? workspace : join;
   const routeLink = (route: string) => local ? (workspace === "#dashboard" ? "" : workspace) + "#" + route : "/" + route;
+  const plates = collection.map(([id, name, credit, source], i) => `
+    <label class="arch">
+      <input class="visually-hidden" type="radio" name="plate" aria-label="${name}" ${i === 1 ? "checked" : ""}>
+      <img src="/media/${id}.webp" alt="" fetchpriority="${i === 1 ? "high" : "low"}">
+      <span aria-hidden="true">0${i + 1}</span>
+    </label>
+    <div class="imprint"><a href="https://commons.wikimedia.org/wiki/File:${source}" target="_blank" rel="noopener noreferrer">${name} ↗</a>
+      <small>${credit}${id === "lion" ? ' · Chrisi1964 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Cropped' : ""}</small>
+    </div>`).join("");
   const brand = '<img src="/icon.svg" alt="">Bahi <span>Atlas</span>';
   const tabs = leaves.map(({tab,route}, index) => `<label class="fold-tab"><input type="radio" name="cover-view" value="${route}" ${index === 0 ? "checked" : ""}><span>${tab}</span></label>`).join("");
   const sheets = leaves.map(({route,title,link}) => `<div class="fold-sheet sheet-${route}">
@@ -27,19 +43,25 @@ export function landing(workspace = "/showcase/index.html", join = "/signup", si
     <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#developer">Developer</a><a href="${workspace}">Workspace</a></nav>
     <div class="navright">${local ? "" : '<a class="textlink" href="'+signin+'">Sign in</a>'}<a class="btn primary sm" href="${destination}">${local ? "Open workspace" : "Get started"}</a></div>
   </div></header><main>
-  <section class="wrap hero"><div class="hero-copy"><div class="eyebrow"><span class="dash"></span> Personal finance / INR</div>
-    <h1>What’s left<br><em>this month?</em></h1><p>Track the metro fare, the monthly rent, and everything in between. See what's left before your next payment.</p>
+  <section class="wrap hero"><div class="hero-copy"><div class="eyebrow"><span class="dash"></span> Zenzi edition · A Gen Z ledger</div>
+    <h1>Old soul.<br><em>New money.</em></h1><p>From chai runs to rent day, track every rupee and see what’s left to spend this month.</p>
     <div class="ctas"><a class="btn primary" href="${destination}">${local ? "Open my ledger" : "Create my ledger"}</a><a class="btn secondary" href="${local ? "#features" : workspace}">${local ? "Explore features" : "Try in this browser"}</a></div></div>
-    <fieldset class="fold"><legend class="visually-hidden">Explore the ledger</legend>${tabs}<ledger-leaves class="fold-photo"><img src="/media/indigo-bahi.webp" width="1080" height="720" fetchpriority="high" alt="Indigo cloth ledger tied with marigold thread, with a woven diamond border">
+    <fieldset class="folio">
+      <legend class="visually-hidden">Choose an artwork. Use arrow keys to change the selection.</legend>
+      ${plates}
+    </fieldset>
+  </section>
+  <div class="loom-rule" aria-hidden="true"></div>
+  <section id="features" class="wrap features"><div class="feature-heading"><div class="eyebrow"><span class="dash"></span> Your workspace</div><h2>What’s left this month?</h2></div>
+    <div class="desk"><div class="feature-grid">${cards}</div>
+    <fieldset class="fold"><legend class="visually-hidden">Explore the ledger</legend>${tabs}<ledger-leaves class="fold-photo"><img src="/media/indigo-bahi.webp" width="1080" height="720" loading="lazy" alt="Indigo cloth ledger tied with marigold thread, with a woven diamond border">
       <div class="paper calendar-leaf"><div class="paper-head"><span>Pocket calendar</span><span>IST</span></div>
         <strong data-calendar-month></strong><div class="calendar-grid" data-calendar-grid></div></div>
       <div class="paper slip-leaf"><div class="paper-head"><span>Spending slip</span><span>INR</span></div>
         <label>Money left for the month<input data-amount inputmode="decimal" placeholder="₹ 0.00" autocomplete="off"></label>
         <div class="slip-total"><span>Per day for the next <b data-days></b></span><output aria-live="polite">—</output></div></div>
     </ledger-leaves>${sheets}</fieldset>
-  </section>
-  <div class="loom-rule" aria-hidden="true"></div>
-  <section id="features" class="wrap features"><div class="feature-heading"><div class="eyebrow"><span class="dash"></span> Your workspace</div><h2>One ledger for the whole month.</h2></div><div class="feature-grid">${cards}</div></section>
+    </div></section>
   <section id="developer" class="wrap maker" aria-labelledby="maker-heading">
     <div class="maker-credit"><img src="/media/deep.webp" width="144" height="144" alt="Deep Datta Chaudhury" loading="lazy"><div><span class="eyebrow">The developer</span><h2 id="maker-heading">Deep Datta Chaudhury</h2><a href="https://github.com/deepgotnochill-cmd">GitHub profile ↗</a></div></div>
     <div class="maker-note"><p>The name comes from <i>bahi</i>, a traditional Indian account book. I built Bahi Atlas after moving from Siliguri to Delhi for college. I wanted to see what was left after rent, metro rides, and meals before deciding what to spend next.</p>
