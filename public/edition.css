@@ -262,3 +262,37 @@ label,.side-nav [aria-current=page] svg {color:var(--ink)}
   .imprint {order:-1;grid-column:1/-1;grid-row:1;text-align:left;margin:0;min-height:64px;align-content:start}
   .arch:has(:checked)+.scene+.imprint {gap:3px}
 }
+
+/* The reflected lettering shares the same perspective as the original. */
+.edition .hero h1 {
+  width:fit-content;white-space:nowrap;transform-origin:center;
+  margin-bottom:clamp(36px,4.7vw,74px);
+}
+.edition .hero h1>* {position:relative}
+.reflection {
+  position:absolute;left:0;top:1.39em;transform-origin:top;transform:scaleY(-.64);
+  color:inherit;opacity:.48;filter:blur(.8px);pointer-events:none;user-select:none;
+  mask-image:linear-gradient(transparent 36%,#000 82%);
+}
+.edition :is(h2,h3,.imprint>a,.brand) {text-shadow:0 1px #72593f,0 3px 8px #090b22a8}
+@media(prefers-reduced-motion:no-preference) {
+  .edition .hero h1 {
+    transform:perspective(950px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
+    transition:transform .38s cubic-bezier(.2,.7,.24,1);
+  }
+  .edition :is(h2,h3,.brand,.imprint>a,.eyebrow,.hero-copy>p,.maker-note>p,.feature-card p,.topbar nav,.ctas,footer>a) {
+    transform:perspective(1100px) rotateX(var(--soft-pitch,0deg)) rotateY(var(--soft-yaw,0deg));
+    transition:transform .45s ease-out;
+  }
+  .edition .hero h1>span::after {content:"Bahi"}
+  .edition .hero h1>em::after {content:"Atlas"}
+  .edition .hero h1>*::after {
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 37%,#fff7ce70 49%,transparent 61%) 130% 0 / 320% 100%;
+    mask-image:linear-gradient(transparent 8%,black 50%,transparent 91%);
+    background-clip:text;color:transparent;text-shadow:none;animation:gilt-glint 2.4s .48s both;
+  }
+  @keyframes gilt-glint {from {background-position:130% 0} to {background-position:-30% 0}}
+}
+@media(max-width:360px) {.edition .hero h1 {font-size:16.5vw}}
+atlas-cover {display:block}

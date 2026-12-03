@@ -43,3 +43,40 @@ class LedgerLeaves extends HTMLElement {
   }
 }
 if (!customElements.get("ledger-leaves")) customElements.define("ledger-leaves", LedgerLeaves);
+
+// Scope motion to the cover. Never tilt balances or ledger controls.
+class AtlasCover extends HTMLElement {
+  connectedCallback() {
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const events = new AbortController();
+    const options = {signal: events.signal, passive: true};
+    let frame = 0, x = 0, y = 0;
+    const paint = () => {
+      frame = 0;
+      if (!motion.matches || !this.getClientRects().length) return;
+      const scroll = Math.min(1, Math.max(0, -this.getBoundingClientRect().top / innerHeight));
+      const pitch = y * 6 - scroll * 9;
+      const yaw = -x * 7;
+      this.style.setProperty("--pitch", pitch + "deg");
+      this.style.setProperty("--yaw", yaw + "deg");
+      this.style.setProperty("--soft-pitch", pitch * .22 + "deg");
+      this.style.setProperty("--soft-yaw", yaw * .24 + "deg");
+    };
+    const schedule = () => {
+      if (!frame && motion.matches) frame = requestAnimationFrame(paint);
+    };
+    const reset = () => { x = y = 0; schedule(); };
+    this.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || !motion.matches) return;
+      x = 2 * event.clientX / innerWidth - 1;
+      y = 2 * event.clientY / innerHeight - 1;
+      schedule();
+    }, options);
+    this.addEventListener("pointerleave", reset, options);
+    motion.addEventListener("change", reset, options);
+    window.addEventListener("scroll", schedule, options);
+    this.dispose = () => { events.abort(); cancelAnimationFrame(frame); };
+  }
+  disconnectedCallback() { this.dispose?.(); }
+}
+if (!customElements.get("atlas-cover")) customElements.define("atlas-cover", AtlasCover);

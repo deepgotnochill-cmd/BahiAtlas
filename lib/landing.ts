@@ -41,13 +41,13 @@ export function landing(workspace = "/showcase/index.html", join = "/signup", si
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>
     <h3>${title}</h3><p>${text}</p></a>`).join("");
 
-  return `<div class="landing edition"><header class="topbar"><div class="wrap navwrap">
+  return `<atlas-cover class="landing edition"><header class="topbar"><div class="wrap navwrap">
     <a class="brand" href="/" aria-label="Bahi Atlas home">${brand}</a>
     <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#developer">Developer</a><a href="${workspace}">Workspace</a></nav>
     <div class="navright">${local ? "" : '<a class="textlink" href="'+signin+'">Sign in</a>'}<a class="btn primary sm" href="${destination}">${local ? "Open workspace" : "Get started"}</a></div>
   </div></header><main>
   <section class="hero"><div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="dash"></span> Zenzi edition · A Gen Z ledger</div>
-    <h1><span>Bahi</span> <em>Atlas</em></h1><p>From chai runs to rent day, track every rupee and see what’s left to spend this month.</p>
+    <h1 aria-label="Bahi Atlas"><span>Bahi<span aria-hidden="true" class="reflection">Bahi</span></span> <em>Atlas<span aria-hidden="true" class="reflection">Atlas</span></em></h1><p>From chai runs to rent day, track every rupee and see what’s left to spend this month.</p>
     <div class="ctas"><a class="btn primary" href="${destination}">${local ? "Open my ledger" : "Create my ledger"}</a><a class="btn secondary" href="${local ? "#features" : workspace}">${local ? "Explore features" : "Try in this browser"}</a></div></div>
     <div class="art-bar"><fieldset class="folio">
       <legend class="visually-hidden">Choose an artwork. Use arrow keys to change the selection.</legend>
@@ -70,5 +70,5 @@ export function landing(workspace = "/showcase/index.html", join = "/signup", si
     <div class="maker-note"><p>The name comes from <i>bahi</i>, a traditional Indian account book. I built Bahi Atlas after moving from Siliguri to Delhi for college. I wanted to see what was left after rent, metro rides, and meals before deciding what to spend next.</p>
     </div>
   </section></main>
-  <footer class="wrap"><a class="brand" href="/">${brand}</a><a href="#developer">Meet the developer ↑</a></footer></div>`;
+  <footer class="wrap"><a class="brand" href="/">${brand}</a><a href="#developer">Meet the developer ↑</a></footer></atlas-cover>`;
 }
