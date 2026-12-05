@@ -4,6 +4,12 @@ Notable changes to Bahi Atlas are documented here.
 
 This project follows Semantic Versioning for future tagged releases and uses a human-readable changelog.
 
+## Pocket calendar and workspace spacing
+
+- Added an interactive daily ledger with scheduled-bill markers and a shortcut to the next payment in the selected month.
+- Added month comparisons with category changes and elapsed-day matching.
+- Updated spacing across the landing page, dashboard, tables and forms, including small screens.
+
 ## [Unreleased]
 
 ### Documentation

@@ -137,3 +137,49 @@ label,.side-nav [aria-current=page] svg {color:var(--ink)}
   @keyframes open-leaf {from {transform:rotateY(-32deg) translateX(9%);opacity:.1} to {transform:rotateY(0);opacity:1}}
 }
 @media(max-width:760px) {.fold-photo {aspect-ratio:1.85;min-height:177px}}
+
+/* The monthly spread pairs a paper date grid with the indigo ledger. */
+.bk-spread {margin:20px 0 24px;overflow:hidden;border:1px solid #514867;border-radius:17px;background:#24203f;color:#fcf1dc;box-shadow:0 8px 30px #09081b24}
+.bk-top {position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px clamp(16px,3vw,32px);background:#292444;border-bottom:1px solid #514867}
+.bk-top h2 {margin:6px 0 0;font:500 clamp(26px,3vw,38px)/1.05 Georgia,serif;letter-spacing:-.035em;color:#fff4dc}
+.bk-top small,.bk-detail>small {color:#e8be7d;font:600 10px/1.5 ui-monospace,monospace;letter-spacing:.14em}
+.bk-stamp {padding:6px 9px;border:1px solid #8d795b;border-radius:3px;color:#f0d19e;font:500 12px/1.25 ui-monospace,monospace;text-align:center}
+.bk-grid {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.bk-sheet {padding:clamp(14px,2vw,25px);color:#302947;background:#f4ead5;border-right:4px double #bdac8f}
+.bk-week,.bk-dates {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.bk-week {text-align:center;padding-bottom:8px;font:700 11px/1.4 ui-monospace,monospace;color:#62566d}
+.bk-cell {position:relative;appearance:none;min-width:0;min-height:32px;padding:6px 2px;text-align:center;border:1px solid #d6c9b3;border-radius:4px;background:#faf3e5;color:#403651;font:550 clamp(12px,1.4vw,15px)/1.4 ui-monospace,monospace;cursor:pointer;transition:background .16s,border-color .16s}
+.bk-cell.bk-l1 {background:#e2dceb}.bk-cell.bk-l2 {background:#bcb0ce}.bk-cell.bk-l3 {background:#756986;color:#fff}.bk-cell.bk-l4 {background:#473859;color:#fff}
+.bk-cell[aria-pressed=true]{outline:2px solid #44334d;outline-offset:0;border-color:#fff}.bk-cell:focus-visible {outline:3px dashed #903517;outline-offset:1px;z-index:1}.bk-cell[aria-current=date]{text-decoration:underline;text-underline-offset:3px}
+.bk-cell i,.bk-key i {display:inline-block;width:6px;height:6px;border-radius:100%;background:#c75817;box-shadow:0 0 0 1px #fff4d7}.bk-cell i{position:absolute;right:3px;top:3px}
+.bk-key {display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:13px;color:#574b5c;font-size:11px}.bk-key span{display:flex;align-items:center;gap:6px}.bk-key b{width:18px;height:7px;background:linear-gradient(90deg,#cfc0da,#473859)}
+.bk-notes {padding:clamp(16px,2.2vw,28px);min-width:0}.bk-detail h3{font:500 24px/1.2 Georgia,serif;color:#fff2dd;margin:6px 0 16px}
+.bk-detail dl{display:flex;gap:24px;margin:0 0 14px;flex-wrap:wrap}.bk-detail dt,.bk-detail li small,.bk-compare small{color:#cfc6d8;font-size:12px;display:block}.bk-detail dd{margin:4px 0 0;font:600 18px/1.3 ui-monospace,monospace}
+.bk-detail ul,.bk-compare ul{list-style:none;padding:0;margin:10px 0;max-height:190px;overflow:auto}.bk-detail li,.bk-compare li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:8px 0;border-top:1px solid #49405c;font-size:13px;overflow-wrap:anywhere}.bk-detail li div{min-width:0}.bk-detail li b,.bk-compare li b{white-space:nowrap}
+.bk-compare{border-top:1px dashed #665872;margin-top:14px;padding-top:12px}.bk-compare summary{cursor:pointer;font-weight:600;color:#ffdfaa}.bk-compare strong{display:block;font:24px Georgia,serif;margin:12px 0 5px}.bk-detail p,.bk-compare p{font-size:13px;color:#d8cde0;line-height:1.5;margin:10px 0}
+@media(max-width:680px){.bk-grid{grid-template-columns:1fr}.bk-sheet{border-right:0;border-bottom:4px double #bdac8f}.bk-cell{min-height:36px}.bk-top{padding:16px}.bk-notes{padding:17px}}
+@media(prefers-reduced-motion:reduce){.bk-cell{transition:none}}
+
+.bk-next {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:1px solid #706078;background:#302842;border-radius:6px;color:#ffdda4;cursor:pointer;font-family:inherit;font-size:12px;text-align:left;margin:0 0 16px}
+.bk-next:hover,.bk-next:focus-visible{border-color:#e6b867}.bk-next b{white-space:nowrap}
+
+/* Shared spacing scale for the browser ledger and signed-in workspace. */
+:root{--atlas-gutter:clamp(18px,3.8vw,64px);--atlas-gap:clamp(18px,2.2vw,32px);--atlas-inset:clamp(18px,2.4vw,36px)}
+.page{max-width:1500px;padding:clamp(28px,3.6vw,58px) var(--atlas-gutter) clamp(52px,7vw,100px)}
+.appbar{padding-inline:var(--atlas-gutter);min-height:72px}
+.pagetitle{margin-bottom:clamp(26px,3vw,46px);gap:var(--atlas-gap)}.pagetitle h1{margin:9px 0 4px}
+.pagetitle .actions,.filters{gap:12px}.panel,.metric,.first-entry{padding:var(--atlas-inset)}
+.page>.panel,.page>.metrics,.page>.chart-grid,.page>.first-entry{margin-bottom:var(--atlas-gap)}
+.metrics,.chart-grid,.tiles{gap:var(--atlas-gap)}.chart-grid>.panel{margin:0}
+.panel-head{margin-bottom:clamp(20px,2vw,32px);gap:14px}.tile{padding:clamp(16px,2vw,25px)}
+.side-nav{gap:7px}.side-nav a,.side-nav button{min-height:44px}
+.table th,.table td{padding-block:16px;padding-inline:14px}.table td:first-child,.table th:first-child{padding-left:0}
+.filters{margin-bottom:20px;flex-wrap:wrap}.filters input,.filters select{min-width:0}
+.form-grid{gap:18px}.modal,.native-dialog{padding:clamp(20px,3vw,36px);max-height:88svh;overflow-y:auto}
+.bk-spread{margin:0 0 var(--atlas-gap)}.bk-top,.bk-sheet,.bk-notes{padding:var(--atlas-inset)}
+.bk-dates,.bk-week{gap:6px}.bk-top{min-height:0;height:auto}.bk-detail dl{margin:16px 0 20px}
+.landing .hero{padding-block:clamp(42px,6vw,94px);column-gap:clamp(34px,6vw,96px)}
+.landing .features{padding-block:clamp(48px,6vw,90px)}.feature-heading{margin-bottom:clamp(24px,3vw,44px)}
+.landing .feature-grid{gap:clamp(16px,2vw,30px)}.landing .maker{padding-block:clamp(24px,3vw,48px) clamp(48px,6vw,88px)}
+@media(max-width:760px){.appbar{min-height:60px}.landing .hero{row-gap:32px}.metrics,.tiles{gap:14px}.pagetitle .actions{flex-wrap:wrap}.bk-stamp{flex-shrink:0}}
+@media(max-width:460px){:root{--atlas-gutter:16px;--atlas-inset:16px;--atlas-gap:20px}.bk-dates,.bk-week{gap:4px}.landing .hero{padding-block:34px 42px}.bk-top{align-items:flex-start}.bk-top small{font-size:9px}.bk-stamp{max-width:94px}.bk-detail li b{white-space:normal}.filters input,.filters select{flex:1 1 100%}.table td,.table th{padding-block:13px}.modal,.native-dialog{padding:18px}}

@@ -16,6 +16,13 @@ A modern personal finance ledger rooted in Indian bookkeeping traditions.
 
 ---
 
+## Pocket calendar
+
+Open Dashboard or Analytics and pick a day on the paper calendar. Shading reflects recorded spending relative to the highest day in that month. A rust dot marks a scheduled bill. Day details keep posted transactions and upcoming occurrences separate. Use the arrow keys to move by day or week, or Home and End to jump to the first and last date.
+
+Open **What changed this month?** to compare recorded spending and see the three largest category movements by absolute amount. The current month uses equal elapsed windows in both months, capped at the shorter month. Completed months use full totals. Comparisons require entries in both periods. The calendar does not post transactions or add sample records.
+
+
 ## Money, with meaning.
 
 Moving to Delhi for college made me realise how quickly everyday expenses can become difficult to understand. Metro fares, food, rent, subscriptions and small purchases add up, often without us noticing.

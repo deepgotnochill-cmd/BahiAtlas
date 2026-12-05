@@ -55,7 +55,7 @@ Status: Future exploration
 
 - [ ] Personal savings goals
 - [ ] Financial health overview
-- [ ] Monthly spending comparisons
+- [x] Monthly spending comparisons with category changes and equal elapsed windows
 - [ ] Subscription insights
 - [ ] Expense forecasting
 - [ ] Custom spending reports

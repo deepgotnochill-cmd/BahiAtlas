@@ -6,6 +6,8 @@ const file=p=>new URL(p,root);
 await mkdir(file("public/showcase/"),{recursive:true});
 const finance=stripTypeScriptTypes(await readFile(file("lib/finance.ts"),"utf8"));
 await writeFile(file("public/showcase/finance.js"),finance);
+const monthbook=stripTypeScriptTypes(await readFile(file("lib/monthbook-view.ts"),"utf8")).replace('"./finance"','"./finance.js"');
+await writeFile(file("public/showcase/monthbook.js"),monthbook);
 const shell=(title,body,script="")=>'<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151434"><meta name="description" content="Bahi Atlas student expense tracker. Explore monthly spending, transactions and budgets in INR."><title>'+title+'</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/showcase/demo.css"><link rel="stylesheet" href="/edition.css"></head><body>'+body+script+'</body></html>';
 await writeFile(file("public/showcase/index.html"),shell("Browser ledger · Bahi Atlas",'<div id="app"></div><dialog id="editor" class="native-dialog"></dialog><noscript>Enable JavaScript to use the browser ledger.</noscript>','<script type="module" src="/showcase/demo.js"></script>'));
 await mkdir(file("dist/"),{recursive:true});

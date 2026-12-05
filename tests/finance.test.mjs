@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {previewPurchase,amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
+import {monthbook,previewPurchase,amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
 const base={name:"Test",email:"",expenses:[],budgets:[],rules:[]};
 function purchase(id,date,amount,category="Food"){return {id,title:id,amount,date,category,payment:"UPI",note:"",location:"Delhi"};}
 test("money parsing preserves individual paise and rejects malformed inputs",()=>{
@@ -37,4 +37,30 @@ test("rehearsal handles rupees, rounding, overspend, zero, and invalid input",()
  assert.equal(previewPurchase(100,1,"1.01"),money(1)+" over budget");
  assert.equal(previewPurchase(-100,1,""),money(100)+" over budget");
  assert.match(previewPurchase(100,1,"2e2"),/Enter a positive/);
+});
+
+test("pocket calendar keeps scheduled and recorded amounts separate and preserves its input",()=>{
+ const rules=[{title:"Metro",nextDate:"2026-12-06",cadence:"Weekly",anchor:6,amount:1250},
+              {title:"Rent",nextDate:"2026-12-31",cadence:"Monthly",anchor:31,amount:10500}];
+ const ledger={...base,expenses:[purchase("Lunch","2026-12-06",4025)],rules},original=JSON.stringify(ledger);
+ const b=monthbook(ledger,"2026-12","2026-12-05");
+ assert.equal(b.days.length,31);assert.equal(b.lead,1);assert.equal(b.days[5].spent,4025);
+ assert.equal(b.days[5].due,1250);assert.equal(b.days[5].entries.length,1);assert.equal(b.scheduled,15500);
+ assert.equal(JSON.stringify(ledger),original);assert.equal(b.peak,4025);
+});
+test("calendar jumps to distant weekly and month-end payments, including leap years",()=>{
+ const ledger={...base,rules:[{nextDate:"2027-12-31",cadence:"Monthly",anchor:31,amount:100},
+ {nextDate:"2028-01-31",cadence:"Weekly",anchor:31,amount:10}]};
+ const b=monthbook(ledger,"2028-02","2027-12-30");assert.equal(b.days.length,29);
+ assert.equal(b.days[28].due,100);assert.equal(b.days[6].due,10);assert.equal(b.scheduled,140);
+ assert.equal(monthbook(ledger,"2027-12","2028-01-01").scheduled,0);
+});
+test("current comparison uses equal elapsed windows and requires records on both sides",()=>{
+ const ledger={...base,expenses:[purchase("A","2026-02-05",100),purchase("B","2026-03-04",400),
+ purchase("C","2026-03-30",500),purchase("D","2026-02-25",900,"Transport")]};
+ let b=monthbook(ledger,"2026-03","2026-03-05");assert.equal(b.delta,300);assert.equal(b.cutoff,5);assert.ok(b.comparablePeriods);
+ b=monthbook(ledger,"2026-03","2026-03-31");assert.equal(b.cutoff,28);assert.equal(b.delta,-600);assert.equal(b.differences[0].category,"Transport");
+ b=monthbook(ledger,"2026-03","2026-04-01");assert.equal(b.delta,-100);
+ assert.equal(monthbook(base,"2026-03","2026-03-05").comparablePeriods,false);
+ assert.equal(monthbook(ledger,"2026-03","2026-02-10").comparablePeriods,false);
 });

@@ -103,3 +103,52 @@ export function csv(rows: Expense[]) {
 export function emptyLedger(): Ledger {
     return {name: "My workspace", email: "", expenses: [], budgets: [], rules: []};
 }
+
+// Build a read-only calendar. Scheduled occurrences never become transactions here.
+export function monthbook(ledger: Ledger, month: string, asOf = today()) {
+    const start = month + "-01", end = offsetDay(monthOffset(month, 1) + "-01", -1);
+    const days = Array.from({length: Number(end.slice(8))}, (_, i) => ({
+        date: month + "-" + String(i + 1).padStart(2, "0"), spent: 0, due: 0,
+        entries: [] as Expense[], bills: [] as Rule[],
+    }));
+    for (const e of ledger.expenses) {
+        if (e.date.slice(0,7) !== month) continue;
+        const day = days[Number(e.date.slice(8)) - 1];
+        if (day?.date === e.date) { day.spent += e.amount; day.entries.push(e); }
+    }
+    for (const rule of ledger.rules) {
+        if (!validDay(rule.nextDate) || rule.nextDate > end || end <= asOf) continue;
+        let due = rule.nextDate;
+        const first = start > asOf ? start : offsetDay(asOf, 1);
+        if (due < first && rule.cadence === "Weekly") {
+            const gap = (Date.parse(first) - Date.parse(due)) / 86400000;
+            due = offsetDay(due, 7 * Math.ceil(gap / 7));
+        } else if (due.slice(0,7) < first.slice(0,7)) {
+            const last = Number(offsetDay(monthOffset(first.slice(0,7),1)+"-01",-1).slice(8));
+            due = first.slice(0,7) + "-" + String(Math.min(rule.anchor,last)).padStart(2,"0");
+        }
+        for (; due <= end; due = nextOccurrence(due, rule.cadence, rule.anchor)) {
+            if (due < first) continue;
+            const day = days[Number(due.slice(8))-1];
+            day.due += rule.amount; day.bills.push(rule);
+        }
+    }
+    const previous = monthOffset(month,-1);
+    const lastPrev = Number(offsetDay(start,-1).slice(8));
+    const currentMonth = asOf.slice(0,7), current = month === currentMonth;
+    const cutoff = current ? Math.min(Number(asOf.slice(8)), lastPrev) : 31;
+    const comparable = ledger.expenses.filter(e =>
+        (e.date.slice(0,7) === month || e.date.slice(0,7) === previous) && Number(e.date.slice(8)) <= cutoff);
+    const differences = categories.map(category => {
+        let before = 0, after = 0;
+        for (const e of comparable) if(e.category===category){
+            if(e.date.slice(0,7)===month)after+=e.amount;else before+=e.amount;
+        }
+        return {category,before,after,change:after-before};
+    }).filter(d=>d.before || d.after).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change));
+    const comparablePeriods = month <= currentMonth && [previous,month].every(m=>comparable.some(e=>e.date.slice(0,7)===m));
+    return {days, previous, cutoff, current, comparablePeriods, differences,
+        delta:differences.reduce((v,d)=>v+d.change,0),
+        lead:(new Date(start+"T12:00:00Z").getUTCDay()+6)%7,
+        peak:Math.max(0,...days.map(d=>d.spent)), scheduled:days.reduce((v,d)=>v+d.due,0)};
+}

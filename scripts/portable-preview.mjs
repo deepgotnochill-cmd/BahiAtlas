@@ -5,8 +5,9 @@ const get=p=>readFile(new URL(p,root),"utf8");
 const [theme,extra,logo,finance,demo]=await Promise.all(["public/theme.css","public/showcase/demo.css","public/icon.svg","public/showcase/finance.js","public/showcase/demo.js"].map(get));
 const svg=s=>"data:image/svg+xml;base64,"+Buffer.from(s).toString("base64");
 const home=landing("#dashboard","","",true).replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
-const app=demo.replace(/^import [^\n]+\n/,"").replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
-const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+app+`
+const app=demo.replace(/^import [^\n]+\n/gm,"").replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
+const book=(await get("public/showcase/monthbook.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
+const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+book+"\n"+app+`
 function showRoute(){
  const inApp=paths.includes("/"+location.hash.slice(1));
  document.getElementById("home").hidden=inApp;document.getElementById("app").hidden=!inApp;

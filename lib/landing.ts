@@ -1,5 +1,5 @@
 const features = [
-  { title: "Transactions", text: "Keep the amount, payment method, place, and note together.", icon: "M4 4h16v16H4z M8 9h8 M8 14h5", route: "transactions" },
+  { title: "Pocket calendar", text: "Pick a date to see what you paid, what is due, and how this month compares.", icon: "M4 4h16v16H4z M8 9h8 M8 14h5", route: "analytics" },
   { title: "Budgets", text: "Set a monthly limit and decide how much each category gets.", icon: "M3 18a9 9 0 0118 0 M12 16l4-5 M3 19h18", route: "budgets" },
   { title: "Recurring expenses", text: "Schedule rent, subscriptions, and recharges on your own calendar.", icon: "M3 11a8 8 0 0114-5l3 2 M20 3v5h-5 M21 13a8 8 0 01-14 5l-3-2 M4 21v-5h5", route: "recurring" }
 ];

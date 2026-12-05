@@ -1,3 +1,4 @@
+import {mountMonthbook} from "./monthbook.js";
 import {emptyLedger,today,report,previewPurchase,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
 const root=document.querySelector("#app"), dialog=document.querySelector("#editor");
 const key="expenseiq.ledger.v2:"+location.pathname, now=today();
@@ -73,7 +74,12 @@ function render(){
  else if(page==="budgets")body=panel("Monthly limits",budgetBars(r,true),"<small>Spent / limit</small>");
  else if(page==="recurring")body=panel("Payment schedule",data.rules.length?'<div class="table-scroll"><table class="table"><thead><tr><th>Payment</th><th>Frequency</th><th>Next due</th><th>Amount</th><th>Actions</th></tr></thead><tbody>'+data.rules.map(v=>'<tr><td>'+escape(v.title)+'</td><td>'+escape(v.cadence)+'</td><td>'+escape(v.nextDate)+'</td><td>'+money(v.amount)+'</td><td>'+rowActions("rule",v.id)+'</td></tr>').join("")+'</tbody></table></div>':'<p class="empty">Add a payment schedule to get started.</p>');
  else body=panel("Workspace settings",'<form id="profile"><label>Display name<input name="name" required maxlength="60" value="'+escape(data.name)+'"></label><small>This ledger is saved in this browser on this device. Amounts use INR and dates use India time.</small><button class="btn primary">Save name</button></form>');
+ if(page==="dashboard"||page==="analytics"){
+   const slot=body.indexOf('<div class="metrics">');
+   body=body.slice(0,slot)+'<div id="monthbook"></div>'+body.slice(slot);
+ }
  root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img src="/icon.svg" alt="">Bahi <span>Atlas</span></a><div class="kicker nav-section">Personal workspace</div><nav class="side-nav">'+nav+'</nav><div class="sidebar-bottom"><a class="nav-exit" href="/">Back to landing page</a><div class="userchip"><span class="avatar">'+escape(data.name.slice(0,1).toUpperCase())+'</span><div><strong>'+escape(data.name)+'</strong><small>This device</small></div></div></div></aside><div class="mainwrap"><header class="appbar"><span class="crumb">Workspace &nbsp; / &nbsp; '+label+'</span><a href="/" class="mobile-brand"><img src="/icon.svg" alt="">Bahi Atlas</a><select class="mobile-nav" id="mobile-nav" aria-label="Navigate">'+options(sections,label)+'</select><small>Browser ledger · INR</small></header><main class="page"><div class="pagetitle"><div><div class="eyebrow">'+monthName(month)+'</div><h1>'+(page==="dashboard"?"Spending overview":label)+'</h1></div><div class="actions">'+(!["settings","recurring"].includes(page)?'<input aria-label="Report month" id="month" class="month" type="month" value="'+month+'">':'')+(page!=="settings"?btn(page==="budgets"?"Set budget":page==="recurring"?"Add recurring":"+ Add expense","add","primary"):"")+'</div></div>'+(message?'<div role="status" class="notice">'+escape(message)+'</div>':'')+(!storageUsable?'<p class="notice">Browser storage unavailable. Edits last until you reload.</p>':'')+body+'</main></div></div>';
+ const book=root.querySelector("#monthbook");if(book)mountMonthbook(book,data,month,now);
 }
 const source=kind=>kind==="expense"?data.expenses:kind==="budget"?data.budgets:data.rules;
 const input=(label,name,type,value,attrs="")=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+escape(value)+'" '+attrs+'></label>';
