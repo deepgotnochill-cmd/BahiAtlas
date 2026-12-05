@@ -17,6 +17,7 @@ function showRoute(){
 addEventListener("hashchange",showRoute);showRoute();`;
 const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151434"><link rel="icon" href="'+svg(logo)+'"><title>Bahi Atlas</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';
 const media = [
+ ...["battle","mewar","dinar","sanchi","lion","chola","krishna"].map(id=>[id+".webp","image/webp"]),
  ["deep.webp","image/webp"],["indigo-bahi.webp","image/webp"]
 ];
 await mkdir(new URL("dist/pages/",root),{recursive:true});
