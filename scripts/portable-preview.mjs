@@ -6,8 +6,9 @@ const [theme,extra,logo,finance,demo]=await Promise.all(["public/theme.css","pub
 const svg=s=>"data:image/svg+xml;base64,"+Buffer.from(s).toString("base64");
 const home=landing("#dashboard","","",true).replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
 const app=demo.replace(/^import [^\n]+\n/gm,"").replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
+const decisionView=(await get("public/showcase/decision.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
 const book=(await get("public/showcase/monthbook.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
-const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+book+"\n"+app+`
+const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+book+"\n"+decisionView+"\n"+app+`
 function showRoute(){
  const inApp=paths.includes("/"+location.hash.slice(1));
  document.getElementById("home").hidden=inApp;document.getElementById("app").hidden=!inApp;

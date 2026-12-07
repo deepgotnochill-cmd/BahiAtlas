@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import {Decision} from "./decision";
+import { useState, useCallback, useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LayoutDashboard, Rows3, ChartNoAxesColumn, Banknote, Repeat2, Settings, LogOut, Plus, Pencil, Trash2, Download, ReceiptText } from "lucide-react";
-import { today, money, report, previewPurchase, monthName, csv, sections, paths, categories, type Ledger, type Expense } from "@/lib/finance";
+import { today, money, report, monthName, csv, sections, paths, categories, type Ledger, type Expense } from "@/lib/finance";
 import type { Mutation } from "@/lib/validation";
 import { EditorDialog, type Editor } from "./editor";
 import {Monthbook} from "./monthbook";
@@ -34,8 +35,10 @@ export function Workspace({ initial, section, navigate, save, leave }: {
     leave: () => void;
 }) {
     const [data, setData] = useState(initial), [month, setMonth] = useState(today().slice(0, 7)), [editor, setEditor] = useState<Editor | null>(null), [query, setQuery] = useState(""), [category, setCategory] = useState("All"), [notice, setNotice] = useState(""), [profileBusy, setProfileBusy] = useState(false);
-    const [trial, setTrial] = useState("");
-    const reduced = useReducedMotion(), r = report(data, month), index = paths.indexOf("/" + section), label = sections[index];
+    const setBudget = useCallback(() => setEditor({kind:"budget"}), []);
+    const asOf = today();
+    const r = useMemo(() => report(data, month, asOf), [data, month, asOf]);
+    const reduced = useReducedMotion(), index = paths.indexOf("/" + section), label = sections[index];
     const list = r.rows.filter(e => (category === "All" || e.category === category) && [e.title, e.category, e.location, e.note, e.payment].join(" ").toLowerCase().includes(query.toLowerCase()));
     async function persist(m: Mutation) { setData(await save(m)); setNotice("Changes saved."); }
     function remove(title: string, change: Mutation) { setEditor({ kind: "remove", label: title, change }); }
@@ -53,10 +56,7 @@ export function Workspace({ initial, section, navigate, save, leave }: {
         setMonth(e.target.value); }}/>}{section !== "settings" && <Button onClick={() => setEditor({ kind: section === "budgets" ? "budget" : section === "recurring" ? "rule" : "expense" })}><Plus size={16}/>{section === "budgets" ? "Set budget" : section === "recurring" ? "Add recurring" : "Add expense"}</Button>}</div></div>
  {notice && <div className="notice" role="status">{notice}</div>}
  {section==="dashboard" && !data.expenses.length && <section className="first-entry"><div><div className="eyebrow">Getting started</div><h2>Your first expense.</h2><p>Log a payment to see your spending by category and month.</p><Button onClick={()=>setEditor({kind:"expense"})}>Record a payment</Button></div><img className="entry-mark" src="/icon.svg" alt=""/></section>}
- {section === "dashboard" && r.plan && <section className="panel rehearsal">
-   <div><h2>Before I spend</h2>{r.budget ? <p>{money(r.plan.reserved)} set aside for scheduled bills. {r.plan.days} {r.plan.days === 1 ? "day" : "days"} left including today.</p> : <p>Set an overall monthly budget to see how a purchase changes what you can spend each day.</p>}</div>
-   {r.budget ? <div className="trial"><label>Possible purchase (₹)<input inputMode="decimal" placeholder="0.00" value={trial} onChange={e => setTrial(e.target.value)} /></label><output aria-live="polite">{previewPurchase(r.budget - r.total - r.plan.reserved, r.plan.days, trial)}</output><small>Preview only · your ledger stays as recorded</small></div> : <Button variant="secondary" onClick={() => setEditor({kind:"budget"})}>Set monthly budget</Button>}
- </section>}
+ {section === "dashboard" && r.plan && <Decision summary={r} setBudget={setBudget}/>}
  {["dashboard","analytics"].includes(section) && <Monthbook data={data} month={month}/>}
  {["dashboard", "analytics"].includes(section) && <><div className="metrics">{[["Total spent", money(r.total), r.rows.length + " transactions"], ["Monthly budget", r.budget ? money(r.budget) : "Unset", "Overall spending limit"], ["Remaining", r.budget ? money(r.budget - r.total) : "—", r.budget ? "After recorded expenses" : "Set a monthly budget"]].map(([k, v, d]) => <div key={k} className="metric"><div className="kicker">{k}</div><b>{v}</b><small>{d}</small></div>)}</div>{(data.expenses.length>0||section==="analytics")&&<Charts r={r} extended={section === "analytics"}/>}{section === "dashboard" && <section className="panel"><div className="panel-head"><h2>Recent transactions</h2><button className="btn ghost sm" onClick={() => navigate("transactions")}>View all</button></div>{table(r.rows.slice(0, 5))}</section>}{(data.expenses.length>0||section==="analytics")&&insights}</>}
  {section === "transactions" && <section className="panel"><div className="panel-head"><h2>{list.length} transactions</h2><Button variant="secondary" onClick={() => download(list, month)}><Download size={15}/>Export CSV</Button></div><div className="filters"><input aria-label="Search transactions" placeholder="Search title, note, or location" value={query} onChange={e => setQuery(e.target.value)}/><select aria-label="Category filter" value={category} onChange={e => setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</select></div>{table(list)}</section>}

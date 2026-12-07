@@ -1,5 +1,6 @@
+import {mountDecision} from "./decision.js";
 import {mountMonthbook} from "./monthbook.js";
-import {emptyLedger,today,report,previewPurchase,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
+import {emptyLedger,today,report,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
 const root=document.querySelector("#app"), dialog=document.querySelector("#editor");
 const key="expenseiq.ledger.v2:"+location.pathname, now=today();
 let data,storageUsable=true;
@@ -12,7 +13,7 @@ const ico=i=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 const section=()=>paths.includes("/"+location.hash.slice(1))?location.hash.slice(1):"dashboard";
 const btn=(label,action,variant="secondary",attrs="")=>'<button type="button" class="btn '+variant+' sm" data-act="'+action+'" '+attrs+'>'+label+'</button>';
 function store(){try{localStorage.setItem(key,JSON.stringify({version:1,ledger:data}));}catch{storageUsable=false;}}
-function settle(){for(const r of data.rules){while(r.nextDate<=now){const date=r.nextDate;data.expenses.push({id:crypto.randomUUID(),title:r.title,amount:r.amount,category:r.category,date,payment:r.payment,note:"Recurring payment",location:""});r.nextDate=nextOccurrence(date,r.cadence,r.anchor);}}}
+function settle(){for(const r of data.rules){while(r.nextDate<=now){const date=r.nextDate;data.expenses.push({id:crypto.randomUUID(),title:r.title,amount:r.amount,category:r.category,date,payment:r.payment,occurrence:r.id+":"+date,note:"Recurring payment",location:""});r.nextDate=nextOccurrence(date,r.cadence,r.anchor);}}}
 function save(text){settle();store();message=text;render();}
 function panel(title,body,meta=""){return '<section class="panel"><div class="panel-head"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';}
 const metric=(label,value,sub)=>'<div class="metric"><div class="kicker">'+label+'</div><b>'+value+'</b><small>'+sub+'</small></div>';
@@ -47,16 +48,7 @@ function insights(r){
  ["Month-end estimate",money(r.estimated),"Based on spending pace"]].map(([a,b,c])=>'<div class="tile"><h3>'+escape(a)+'</h3><strong>'+escape(b)+'</strong><small>'+escape(c)+'</small></div>').join("")+'</div>');
 }
 function purchasePanel(r) {
- if (!r.plan) return "";
- const {days,reserved}=r.plan;
- const available=r.budget-r.total-reserved;
- const tool=r.budget
-   ? '<div class="trial"><label>Possible purchase (₹)<input id="trial-amount" inputmode="decimal" placeholder="0.00"></label><output id="trial-result" aria-live="polite">'+previewPurchase(available,days,"")+'</output><small>Preview only · your ledger stays as recorded</small></div>'
-   : btn("Set monthly budget","monthly-budget");
- const note=r.budget
-   ? money(reserved)+" set aside for scheduled bills. "+days+(days===1?" day":" days")+" left including today."
-   : "Set an overall monthly budget to see how a purchase changes what you can spend each day.";
- return '<section class="panel rehearsal" data-available="'+available+'" data-days="'+days+'"><div><h2>Before I spend</h2><p>'+note+'</p></div>'+tool+'</section>';
+ return r.plan ? '<div id="decision"></div>' : "";
 }
 function render(){
  const page=section(),idx=paths.indexOf("/"+page),label=sections[idx],r=report(data,month,now);
@@ -79,6 +71,8 @@ function render(){
    body=body.slice(0,slot)+'<div id="monthbook"></div>'+body.slice(slot);
  }
  root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img src="/icon.svg" alt="">Bahi <span>Atlas</span></a><div class="kicker nav-section">Personal workspace</div><nav class="side-nav">'+nav+'</nav><div class="sidebar-bottom"><a class="nav-exit" href="/">Back to landing page</a><div class="userchip"><span class="avatar">'+escape(data.name.slice(0,1).toUpperCase())+'</span><div><strong>'+escape(data.name)+'</strong><small>This device</small></div></div></div></aside><div class="mainwrap"><header class="appbar"><span class="crumb">Workspace &nbsp; / &nbsp; '+label+'</span><a href="/" class="mobile-brand"><img src="/icon.svg" alt="">Bahi Atlas</a><select class="mobile-nav" id="mobile-nav" aria-label="Navigate">'+options(sections,label)+'</select><small>Browser ledger · INR</small></header><main class="page"><div class="pagetitle"><div><div class="eyebrow">'+monthName(month)+'</div><h1>'+(page==="dashboard"?"Spending overview":label)+'</h1></div><div class="actions">'+(!["settings","recurring"].includes(page)?'<input aria-label="Report month" id="month" class="month" type="month" value="'+month+'">':'')+(page!=="settings"?btn(page==="budgets"?"Set budget":page==="recurring"?"Add recurring":"+ Add expense","add","primary"):"")+'</div></div>'+(message?'<div role="status" class="notice">'+escape(message)+'</div>':'')+(!storageUsable?'<p class="notice">Browser storage unavailable. Edits last until you reload.</p>':'')+body+'</main></div></div>';
+ const decision=root.querySelector("#decision");
+ if(decision)mountDecision(decision,r,()=>edit("budget"));
  const book=root.querySelector("#monthbook");if(book)mountMonthbook(book,data,month,now);
 }
 const source=kind=>kind==="expense"?data.expenses:kind==="budget"?data.budgets:data.rules;
@@ -104,6 +98,7 @@ function edit(kind,row){
    const amount=amountInPaise(entry.amount);
    const current=kind==="budget"?row??data.budgets.find(b=>b.month===month&&b.category===entry.category):row;
    const value={...row,...entry,id:current?.id??crypto.randomUUID(),amount};
+   if(kind==="expense"&&!row)value.occurrence=null;
    if(kind==="budget"){value.month=month;value.category=row?.category??entry.category;}
    if(kind==="rule")value.anchor=row&&row.nextDate===value.nextDate&&row.cadence===value.cadence?row.anchor:Number(value.nextDate.slice(-2));
    const bucket=source(kind);if(current)bucket[bucket.findIndex(v=>v.id===current.id)]=value;else bucket.push(value);
@@ -113,17 +108,14 @@ function edit(kind,row){
 root.addEventListener("click",e=>{
  const button=e.target.closest("[data-act]");if(!button)return;
  const {act,kind,id}=button.dataset;
- if(act==="monthly-budget")edit("budget");
+
  if(act==="add")edit(section()==="budgets"?"budget":section()==="recurring"?"rule":"expense");
  if(act==="edit")edit(kind,source(kind).find(r=>r.id===id));
  if(act==="delete"){const rows=source(kind),i=rows.findIndex(r=>r.id===id);if(i<0)return;openDialog("Delete "+(rows[i].title||rows[i].category)+"?","<p>This removes the selected record from this ledger.</p>","Delete",()=>{rows.splice(i,1);save("Record deleted.");});}
  if(act==="export"){const url=URL.createObjectURL(new Blob([csv(filtered(report(data,month,now)))],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Bahi-Atlas-"+month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 });
 root.addEventListener("change",e=>{const el=e.target;if(el.id==="mobile-nav")location.hash=paths[sections.indexOf(el.value)].slice(1);if(el.id==="month"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(el.value)){month=el.value;message="";render();}if(el.id==="category"){category=el.value;render();}});
-root.addEventListener("input",e=>{if(e.target.id==="trial-amount"){
- const {available,days}=e.target.closest(".rehearsal").dataset;
- document.getElementById("trial-result").textContent=previewPurchase(Number(available),Number(days),e.target.value);
- }if(e.target.id==="search"){query=e.target.value;document.querySelector("#results").innerHTML=table(filtered(report(data,month,now)));}});
+root.addEventListener("input",e=>{if(e.target.id==="search"){query=e.target.value;document.querySelector("#results").innerHTML=table(filtered(report(data,month,now)));}});
 root.addEventListener("submit",e=>{if(e.target.id==="profile"){e.preventDefault();const name=String(new FormData(e.target).get("name")).trim();if(!name)return;data.name=name;save("Profile updated.");}});
 window.addEventListener("hashchange",()=>{message="";query="";category="All";render();window.scrollTo(0,0);});
 window.addEventListener("storage",e=>{

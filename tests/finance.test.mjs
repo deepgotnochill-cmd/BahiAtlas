@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {monthbook,previewPurchase,amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
+import {monthbook,purchaseDecision,previewPurchase,amountInPaise,validDay,money,nextOccurrence,report,csv,emptyLedger} from "../lib/finance.ts";
 const base={name:"Test",email:"",expenses:[],budgets:[],rules:[]};
 function purchase(id,date,amount,category="Food"){return {id,title:id,amount,date,category,payment:"UPI",note:"",location:"Delhi"};}
 test("money parsing preserves individual paise and rejects malformed inputs",()=>{
@@ -63,4 +63,53 @@ test("current comparison uses equal elapsed windows and requires records on both
  b=monthbook(ledger,"2026-03","2026-04-01");assert.equal(b.delta,-100);
  assert.equal(monthbook(base,"2026-03","2026-03-05").comparablePeriods,false);
  assert.equal(monthbook(ledger,"2026-03","2026-02-10").comparablePeriods,false);
+});
+
+const april = { ...base, budgets: [{month:"2026-04",category:"Overall",amount:10000}] };
+const current = ledger => report(ledger,"2026-04","2026-04-15");
+test("decision separates posted, future and ordinary costs and never writes",()=>{
+ const ledger={...april,expenses:[
+   purchase("food","2026-04-10",1500),
+   {...purchase("rent","2026-04-01",2000),occurrence:"r:2026-04-01"},
+   purchase("future","2026-04-22",500)
+ ],rules:[{id:"w",title:"Bus",amount:500,nextDate:"2026-04-20",cadence:"Weekly",anchor:20}]};
+ const snapshot=structuredClone(ledger);
+ const r=current(ledger);
+ assert.deepEqual(r.bills.map(b=>b.date),["2026-04-20","2026-04-27"]);
+ assert.equal(r.paceCost,1500);
+ assert.deepEqual(purchaseDecision(r,"40.01"),{
+   purchase:4001,remaining:1999,free:999,projected:-501,daily:62,before:312,alternatives:[3500,1750]
+ });
+ assert.equal(purchaseDecision(r,"35").projected,0);
+ assert.deepEqual(ledger,snapshot);
+});
+test("identical occurrence keys are reserved once and legacy payments do not inflate pace",()=>{
+ const ledger={...april,expenses:[
+   {...purchase("old","2026-04-02",1200),note:"Recurring payment"},
+   {...purchase("paid","2026-04-20",2500),occurrence:"a:2026-04-20"}
+ ],rules:["a","b"].map(id=>({id,title:"Bills",amount:2500,nextDate:"2026-04-20",cadence:"Monthly",anchor:20}))};
+ const r=current(ledger);
+ assert.equal(r.plan.reserved,2500);
+ assert.equal(r.paceCost,0);
+ assert.equal(purchaseDecision(r,"").projected,3800);
+});
+test("decision rejects invalid prices and requires a current overall budget",()=>{
+ assert.equal(purchaseDecision(current(base),"1"),null);
+ assert.equal(purchaseDecision(report(april,"2026-04","2026-05-01"),"1"),null);
+ for(const input of ["0","-2","1e3","1.001","21474836.48"])assert.throws(()=>purchaseDecision(current(april),input));
+});
+test("month-end uses today only and never suggests spending through a deficit",()=>{
+ const r=report({...april,expenses:[purchase("a","2026-04-30",10001)]},"2026-04","2026-04-30");
+ assert.deepEqual(purchaseDecision(r,"0.01"),{purchase:1,remaining:-2,free:-2,projected:-2,before:0,daily:0,alternatives:[]});
+});
+test("daily limits and suggested prices respect paise boundaries throughout leap February",()=>{
+ for(let day=1;day<=29;day++){
+   const r=report({...base,budgets:[{month:"2028-02",category:"Overall",amount:10001}],expenses:[purchase("x","2028-02-01",101)]},"2028-02","2028-02-"+String(day).padStart(2,"0"));
+   for(const price of ["0.01","25.36","98.99","100.02"]){
+     const d=purchaseDecision(r,price);
+     assert.ok(d.daily*r.plan.days<=Math.max(0,d.free));
+     assert.equal(d.projected+d.purchase,purchaseDecision(r,"").projected);
+     for(const v of d.alternatives)assert.ok(v>0 && v<d.purchase && d.projected+d.purchase-v>=0);
+   }
+ }
 });

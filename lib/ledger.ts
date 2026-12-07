@@ -24,7 +24,7 @@ export async function settle(userId: string) {
 }
 export async function readLedger(userId: string): Promise<Ledger> {
     await settle(userId);
-    return db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, expenses: { select: { id: true, title: true, amount: true, category: true, date: true, payment: true, note: true, location: true }, orderBy: [{ date: "desc" }, { id: "desc" }] }, budgets: { select: { id: true, month: true, category: true, amount: true } }, rules: { select: { id: true, title: true, amount: true, category: true, payment: true, cadence: true, nextDate: true, anchor: true }, orderBy: { nextDate: "asc" } } } });
+    return db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, expenses: { select: { id: true, title: true, amount: true, category: true, date: true, payment: true, note: true, location: true, occurrence: true }, orderBy: [{ date: "desc" }, { id: "desc" }] }, budgets: { select: { id: true, month: true, category: true, amount: true } }, rules: { select: { id: true, title: true, amount: true, category: true, payment: true, cadence: true, nextDate: true, anchor: true }, orderBy: { nextDate: "asc" } } } });
 }
 export async function change(userId: string, m: Mutation) {
     switch (m.kind) {

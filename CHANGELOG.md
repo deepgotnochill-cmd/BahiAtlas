@@ -4,6 +4,12 @@ Notable changes to Bahi Atlas are documented here.
 
 This project follows Semantic Versioning for future tagged releases and uses a human-readable changelog.
 
+## Financial Decision Engine · 7 December 2026
+
+- Preview a purchase against the current overall budget in both editions without saving a transaction.
+- Review upcoming bills, compare daily allowances and try lower prices against an explained month-end estimate.
+- Exclude identified recurring payments from everyday spending pace and skip already posted occurrences.
+
 ## Pocket calendar and workspace spacing
 
 - Added an interactive daily ledger with scheduled-bill markers and a shortcut to the next payment in the selected month.

@@ -3,39 +3,40 @@ export const payments = ["UPI", "Cash", "Debit card", "Credit card", "Bank trans
 export const colors = ["#edb963", "#8bb5ed", "#e28c80", "#9ed1bf", "#bf9ae2", "#e5a96d", "#97a1e8", "#e5a3c3", "#60b9c6", "#d6ce83", "#c49f91", "#a7acbd"];
 export const sections = ["Dashboard", "Transactions", "Analytics", "Budgets", "Recurring expenses", "Settings"]         ;
 export const paths = ["/dashboard", "/transactions", "/analytics", "/budgets", "/recurring", "/settings"];
-                       
-               
-                  
-                   
-                     
-                 
-                    
-                 
-                     
-  
-                      
-               
-                  
-                     
-                   
-  
-                    
-               
-                  
-                   
-                     
-                    
-                    
-                     
-                   
-  
-                      
-                 
-                  
-                        
-                      
-                  
-  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export function today() {
     const fields = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
     return ["year", "month", "day"].map(k => fields.find(v => v.type === k) .value).join("-");
@@ -77,25 +78,47 @@ export function report(ledger        , month        , asOf = today()) {
     const estimated = asOf < month + "-01" ? 0 : Math.round(spentToDate * Number(end.slice(-2)) / Number(cutoff.slice(-2)));
     const trend = Array.from({ length: 6 }, (_, i) => { const key = monthOffset(month, i - 5); return { name: monthName(key, true), value: sum(all.filter(r => r.date.startsWith(key))) }; });
     const weeks = Array.from({ length: Math.ceil(Number(end.slice(-2)) / 7) }, (_, i) => ({ name: "Week " + (i + 1), value: sum(rows.filter(r => Math.floor((Number(r.date.slice(-2)) - 1) / 7) === i)) }));
-    const plan = month === asOf.slice(0, 7) ? {
-        days: Number(end.slice(-2)) - Number(asOf.slice(-2)) + 1,
-        reserved: ledger.rules.reduce((sum, rule) => {
-            for (let due = rule.nextDate; due > asOf && due <= end; due = nextOccurrence(due, rule.cadence, rule.anchor))
-                sum += rule.amount;
-            return sum;
-        }, 0)
-    } : null;
-    return { plan, rows, total, budget, groups, comparison, estimated, trend, weeks, todaySpend: sum(all.filter(r => r.date === asOf)), weekSpend: sum(all.filter(r => r.date >= offsetDay(asOf, -6) && r.date <= asOf)) };
+    const calendar = month === asOf.slice(0, 7) ? monthbook(ledger, month, asOf) : null;
+    const elapsed = Number(asOf.slice(-2));
+    const plan = calendar ? {days: calendar.days.length - elapsed + 1, reserved: calendar.scheduled} : null;
+    const bills = calendar?.days.flatMap(day => day.bills.map(rule => ({
+        date: day.date, title: rule.title, amount: rule.amount
+    }))) ?? [];
+    // Older browser ledgers used a note before occurrence IDs were available.
+    const ordinary = sum(rows.filter(e => e.date <= asOf && !e.occurrence &&
+        !(e.occurrence === undefined && e.note === "Recurring payment")));
+    const paceCost = plan ? Math.round(ordinary * (plan.days - 1) / elapsed) : 0;
+    return { plan, bills, ordinary, elapsed, paceCost, rows, total, budget, groups, comparison, estimated, trend, weeks, todaySpend: sum(all.filter(r => r.date === asOf)), weekSpend: sum(all.filter(r => r.date >= offsetDay(asOf, -6) && r.date <= asOf)) };
 }
+function allowance(available        , days        ) {
+    return Math.max(0, Math.floor(available / days));
+}
+
+// Retain the compact preview contract for consumers of the original helper.
 export function previewPurchase(available        , days        , input        ) {
-    let purchase = 0;
-    if (input.trim() && !/^0+([.]0{1,2})?$/.test(input.trim())) {
-        try { purchase = amountInPaise(input); }
-        catch { return "Enter a positive rupee amount with up to two decimal places."; }
-    }
-    const left = available - purchase;
-    return left < 0 ? money(-left) + " over budget" : money(Math.floor(left / days)) + " per day";
+    try {
+        const left = available - (input.trim() && !/^0+([.]0{1,2})?$/.test(input.trim()) ? amountInPaise(input) : 0);
+        return left < 0 ? money(-left) + " over budget" : money(allowance(left, days)) + " per day";
+    } catch { return "Enter a positive rupee amount with up to two decimal places."; }
 }
+
+export function purchaseDecision(r                           , input        ) {
+    if (!r.plan || !r.budget) return null;
+    const purchase = input.trim() ? amountInPaise(input) : 0;
+    const remaining = r.budget - r.total - purchase;
+    const free = remaining - r.plan.reserved;
+    const projected = free - r.paceCost;
+    const ceiling = Math.max(0, projected + purchase);
+    return {
+        purchase, remaining, free, projected,
+        daily: allowance(free, r.plan.days),
+        before: allowance(free + purchase, r.plan.days),
+        // A lower price can preserve the observed pace or retain half the cushion.
+        alternatives: [...new Set([ceiling, Math.floor(ceiling / 2)])]
+            .filter(value => value > 0 && value < purchase)
+    };
+}
+
 export function csv(rows           ) {
     const cell = (input        ) => { const text = /^[\s]*[=+@-]|^[\t\r\n]/.test(input) ? "'" + input : input; return '"' + text.replace(/"/g, '""') + '"'; };
     return "\uFEFF" + [["Date", "Title", "Amount (INR)", "Category", "Payment method", "Note", "Location"], ...rows.map(r => [r.date, r.title, (r.amount / 100).toFixed(2), r.category, r.payment, r.note, r.location])].map(row => row.map(cell).join(",")).join("\r\n");
@@ -116,6 +139,7 @@ export function monthbook(ledger        , month        , asOf = today()) {
         const day = days[Number(e.date.slice(8)) - 1];
         if (day?.date === e.date) { day.spent += e.amount; day.entries.push(e); }
     }
+    const posted = new Set(ledger.expenses.map(e => e.occurrence).filter(Boolean));
     for (const rule of ledger.rules) {
         if (!validDay(rule.nextDate) || rule.nextDate > end || end <= asOf) continue;
         let due = rule.nextDate;
@@ -128,7 +152,7 @@ export function monthbook(ledger        , month        , asOf = today()) {
             due = first.slice(0,7) + "-" + String(Math.min(rule.anchor,last)).padStart(2,"0");
         }
         for (; due <= end; due = nextOccurrence(due, rule.cadence, rule.anchor)) {
-            if (due < first) continue;
+            if (due < first || posted.has(rule.id + ":" + due)) continue;
             const day = days[Number(due.slice(8))-1];
             day.due += rule.amount; day.bills.push(rule);
         }
