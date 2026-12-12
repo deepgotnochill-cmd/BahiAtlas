@@ -17,7 +17,7 @@ export function mountDecision(host             , r                           , s
         ${r.bills.length ? `<details><summary>${money(reserved)} reserved · ${r.bills.length} upcoming payment${r.bills.length === 1 ? "" : "s"}</summary><ul></ul></details>`
             : '<small>No more scheduled bills this month.</small>'}
         <div class="decision-results" aria-live="polite" aria-atomic="true">
-          <div class="decision-values"></div>
+          <div class="dial"></div><div class="decision-values"></div>
           <div class="decision-track" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="decision-key"><span>Recorded</span><span>Bills</span><span>Purchase</span></div>
           <p></p>
@@ -38,7 +38,10 @@ export function mountDecision(host             , r                           , s
     const results = host.querySelector             (".decision-results") ;
     const options = host.querySelector             (".decision-options") ;
     if (!r.budget) {
-        results.hidden = true;
+        const dial = results.querySelector             (".dial") ;
+        results.replaceChildren(dial);
+        showGauge(dial,null);
+        dial.querySelector("span") .textContent = "Set a budget first";
         host.querySelector(".decision-math") .remove();
         host.querySelector("button") .onclick = setBudget;
         return;
@@ -62,6 +65,7 @@ export function mountDecision(host             , r                           , s
         results.hidden = false;
         const metric = (name        , value        , note        ) =>
             `<div>${name}<strong class="${value < 0 ? "negative" : ""}">${money(value)}</strong><small>${note}</small></div>`;
+        showGauge(results.querySelector             (".dial") ,d);
         values.innerHTML = metric("Budget left", d.remaining, money(d.free) + " after bills")
             + metric("Per day", d.daily, "Previously " + money(d.before))
             + metric("Month-end estimate", d.projected, d.projected < 0 ? "Deficit" : d.projected ? "Surplus" : "Break-even");
@@ -88,4 +92,29 @@ export function mountDecision(host             , r                           , s
     }
     input.oninput = update;
     update();
+}
+
+
+export function showGauge(host             , d                       ) {
+    if (!host.childElementCount) host.innerHTML = '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M19 78 A41 41 0 1 1 81 78"/><path pathLength="100" stroke-dasharray="100" d="M19 78 A41 41 0 1 1 81 78"/></svg><div>Safe to spend today<strong aria-hidden="true"></strong><span class="visually-hidden"></span></div>';
+    const arc = host.querySelectorAll("path")[1];
+    const ratio = d && d.before ? Math.min(1,d.daily/d.before) : 0;
+    const deficit = d && (d.free < 0 || d.projected < 0);
+    arc.style.strokeDashoffset = String(deficit ? 0 : 100 - ratio*100);
+    arc.style.stroke = deficit ? "#C84B31" : ratio < .4 ? "#C59B43" : "#162040";
+    const label = host.querySelector("strong") ;
+    const start = Number(host.dataset.current || 0);
+    cancelAnimationFrame(Number(host.dataset.frame));
+    host.querySelector("span") .textContent = d ? money(d.daily) : "Enter a balance";
+    if (!d) { label.textContent = "—"; host.dataset.current="0"; return; }
+    const target = d.daily, then = performance.now();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    function tick(now        ) {
+        const t = reduce.matches ? 1 : Math.min(1, Math.max(0,(now-then)/320));
+        const amount = Math.round(target + (start-target)*(1-t)**3);
+        label.textContent = money(amount);
+        host.dataset.current = String(amount);
+        if (t < 1) host.dataset.frame = String(requestAnimationFrame(tick));
+    }
+    tick(then);
 }

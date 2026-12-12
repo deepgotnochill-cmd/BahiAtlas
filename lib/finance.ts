@@ -63,7 +63,7 @@ export function nextOccurrence(day: string, cadence: string, anchor: number) {
     const last = Number(offsetDay(monthOffset(next, 1) + "-01", -1).slice(-2));
     return next + "-" + String(Math.min(last, anchor)).padStart(2, "0");
 }
-export function report(ledger: Ledger, month: string, asOf = today()) {
+export function report(ledger: Ledger, month: string, asOf = today(), recorded?: ReadonlySet<string>) {
     const all = ledger.expenses;
     const rows = all.filter(r => r.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
     const sum = (items: Expense[]) => items.reduce((n, r) => n + r.amount, 0);
@@ -78,7 +78,7 @@ export function report(ledger: Ledger, month: string, asOf = today()) {
     const estimated = asOf < month + "-01" ? 0 : Math.round(spentToDate * Number(end.slice(-2)) / Number(cutoff.slice(-2)));
     const trend = Array.from({ length: 6 }, (_, i) => { const key = monthOffset(month, i - 5); return { name: monthName(key, true), value: sum(all.filter(r => r.date.startsWith(key))) }; });
     const weeks = Array.from({ length: Math.ceil(Number(end.slice(-2)) / 7) }, (_, i) => ({ name: "Week " + (i + 1), value: sum(rows.filter(r => Math.floor((Number(r.date.slice(-2)) - 1) / 7) === i)) }));
-    const calendar = month === asOf.slice(0, 7) ? monthbook(ledger, month, asOf) : null;
+    const calendar = month === asOf.slice(0, 7) ? monthbook(ledger, month, asOf, recorded) : null;
     const elapsed = Number(asOf.slice(-2));
     const plan = calendar ? {days: calendar.days.length - elapsed + 1, reserved: calendar.scheduled} : null;
     const bills = calendar?.days.flatMap(day => day.bills.map(rule => ({
@@ -128,7 +128,7 @@ export function emptyLedger(): Ledger {
 }
 
 // Build a read-only calendar. Scheduled occurrences never become transactions here.
-export function monthbook(ledger: Ledger, month: string, asOf = today()) {
+export function monthbook(ledger: Ledger, month: string, asOf = today(), recorded?: ReadonlySet<string>) {
     const start = month + "-01", end = offsetDay(monthOffset(month, 1) + "-01", -1);
     const days = Array.from({length: Number(end.slice(8))}, (_, i) => ({
         date: month + "-" + String(i + 1).padStart(2, "0"), spent: 0, due: 0,
@@ -140,6 +140,7 @@ export function monthbook(ledger: Ledger, month: string, asOf = today()) {
         if (day?.date === e.date) { day.spent += e.amount; day.entries.push(e); }
     }
     const posted = new Set(ledger.expenses.map(e => e.occurrence).filter(Boolean));
+    recorded?.forEach(key=>posted.add(key));
     for (const rule of ledger.rules) {
         if (!validDay(rule.nextDate) || rule.nextDate > end || end <= asOf) continue;
         let due = rule.nextDate;
@@ -175,4 +176,16 @@ export function monthbook(ledger: Ledger, month: string, asOf = today()) {
         delta:differences.reduce((v,d)=>v+d.change,0),
         lead:(new Date(start+"T12:00:00Z").getUTCDay()+6)%7,
         peak:Math.max(0,...days.map(d=>d.spent)), scheduled:days.reduce((v,d)=>v+d.due,0)};
+}
+
+/** Tomorrow through day seven, independent of the selected reporting month. */
+export function billRadar(ledger: Ledger, asOf = today(), recorded?: ReadonlySet<string>) {
+    const months = new Map<string, ReturnType<typeof monthbook>>();
+    return Array.from({length: 7}, (_, i) => {
+        const date = offsetDay(asOf, i + 1);
+        const month = date.slice(0, 7);
+        if (!months.has(month)) months.set(month, monthbook(ledger, month, asOf, recorded));
+        const {due, bills} = months.get(month)!.days[Number(date.slice(8)) - 1];
+        return {date, due, bills};
+    });
 }

@@ -1,3 +1,4 @@
+import {mountCommands} from "./commands.js";
 import {mountDecision} from "./decision.js";
 import {mountMonthbook} from "./monthbook.js";
 import {emptyLedger,today,report,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
@@ -21,7 +22,7 @@ function trend(items){
  const max=Math.max(...items.map(i=>i.value),1);
  const pts=items.map((p,i)=>[18+i*86,140-p.value/max*103]);
  const line=pts.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
- return '<svg class="demo-trend" viewBox="0 0 470 172" role="img" aria-label="'+escape(items.map(x=>x.name+" "+money(x.value)).join(", "))+'"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4acee" stop-opacity=".24"/><stop offset="1" stop-color="#a4acee" stop-opacity="0"/></linearGradient></defs>'+[35,70,105,140].map(y=>'<path d="M15 '+y+'h440" stroke="#3f3c62" stroke-dasharray="3 5"/>').join("")+'<path d="'+line+' L448 141H18Z" fill="url(#area)"/><path d="'+line+'" stroke="#a4acee" stroke-width="3" fill="none" stroke-linejoin="round"/>'+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#a4acee"><title>'+items[i].name+" · "+money(items[i].value)+'</title></circle><text x="'+x+'" y="166" text-anchor="middle" fill="#c8c1d7" font-size="13">'+items[i].name+'</text>').join("")+'</svg>';
+ return '<svg class="demo-trend" viewBox="0 0 470 172" role="img" aria-label="'+escape(items.map(x=>x.name+" "+money(x.value)).join(", "))+'"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4acee" stop-opacity=".24"/><stop offset="1" stop-color="#a4acee" stop-opacity="0"/></linearGradient></defs>'+[35,70,105,140].map(y=>'<path d="M15 '+y+'h440" stroke="#3f3c62" stroke-dasharray="3 5"/>').join("")+'<path d="'+line+' L448 141H18Z" fill="url(#area)"/><path d="'+line+'" stroke="#a4acee" stroke-width="3" fill="none" stroke-linejoin="round"/>'+pts.map(([x,y],i)=>'<g class="trend-point" tabindex="0"><path d="M18 '+y+'H448 M'+x+' 20V140" stroke="#C59B43" stroke-dasharray="4 4"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#a4acee"><title>'+items[i].name+" · "+money(items[i].value)+'</title></circle><text x="'+Math.max(62,Math.min(408,x))+'" y="18" fill="#faf6ee" text-anchor="middle">'+money(items[i].value)+'</text></g><text x="'+x+'" y="166" text-anchor="middle" fill="#c8c1d7" font-size="13">'+items[i].name+'</text>').join("")+'</svg>';
 }
 function breakdown(r){
  if(!r.total)return '<p class="empty">No expenses this month.</p>';
@@ -70,7 +71,7 @@ function render(){
    const slot=body.indexOf('<div class="metrics">');
    body=body.slice(0,slot)+'<div id="monthbook"></div>'+body.slice(slot);
  }
- root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img src="/icon.svg" alt="">Bahi <span>Atlas</span></a><div class="kicker nav-section">Personal workspace</div><nav class="side-nav">'+nav+'</nav><div class="sidebar-bottom"><a class="nav-exit" href="/">Back to landing page</a><div class="userchip"><span class="avatar">'+escape(data.name.slice(0,1).toUpperCase())+'</span><div><strong>'+escape(data.name)+'</strong><small>This device</small></div></div></div></aside><div class="mainwrap"><header class="appbar"><span class="crumb">Workspace &nbsp; / &nbsp; '+label+'</span><a href="/" class="mobile-brand"><img src="/icon.svg" alt="">Bahi Atlas</a><select class="mobile-nav" id="mobile-nav" aria-label="Navigate">'+options(sections,label)+'</select><small>Browser ledger · INR</small></header><main class="page"><div class="pagetitle"><div><div class="eyebrow">'+monthName(month)+'</div><h1>'+(page==="dashboard"?"Spending overview":label)+'</h1></div><div class="actions">'+(!["settings","recurring"].includes(page)?'<input aria-label="Report month" id="month" class="month" type="month" value="'+month+'">':'')+(page!=="settings"?btn(page==="budgets"?"Set budget":page==="recurring"?"Add recurring":"+ Add expense","add","primary"):"")+'</div></div>'+(message?'<div role="status" class="notice">'+escape(message)+'</div>':'')+(!storageUsable?'<p class="notice">Browser storage unavailable. Edits last until you reload.</p>':'')+body+'</main></div></div>';
+ root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img src="/icon.svg" alt="">Bahi <span>Atlas</span></a><div class="kicker nav-section">Personal workspace</div><nav class="side-nav">'+nav+'</nav><div class="sidebar-bottom"><a class="nav-exit" href="/">Back to landing page</a><div class="userchip"><span class="avatar">'+escape(data.name.slice(0,1).toUpperCase())+'</span><div><strong>'+escape(data.name)+'</strong><small>This device</small></div></div></div></aside><div class="mainwrap"><header class="appbar"><span class="crumb">Workspace &nbsp; / &nbsp; '+label+'</span><a href="/" class="mobile-brand"><img src="/icon.svg" alt="">Bahi Atlas</a><select class="mobile-nav" id="mobile-nav" aria-label="Navigate">'+options(sections,label)+'</select><button type="button" class="command-key" data-act="commands" aria-label="Quick commands">⌘ / Ctrl K</button><small>Browser ledger · INR</small></header><main class="page"><div class="pagetitle"><div><div class="eyebrow">'+monthName(month)+'</div><h1>'+(page==="dashboard"?"Spending overview":label)+'</h1></div><div class="actions">'+(!["settings","recurring"].includes(page)?'<input aria-label="Report month" id="month" class="month" type="month" value="'+month+'">':'')+(page!=="settings"?btn(page==="budgets"?"Set budget":page==="recurring"?"Add recurring":"+ Add expense","add","primary"):"")+'</div></div>'+(message?'<div role="status" class="notice">'+escape(message)+'</div>':'')+(!storageUsable?'<p class="notice">Browser storage unavailable. Edits last until you reload.</p>':'')+body+'</main></div></div>';
  const decision=root.querySelector("#decision");
  if(decision)mountDecision(decision,r,()=>edit("budget"));
  const book=root.querySelector("#monthbook");if(book)mountMonthbook(book,data,month,now);
@@ -109,15 +110,24 @@ root.addEventListener("click",e=>{
  const button=e.target.closest("[data-act]");if(!button)return;
  const {act,kind,id}=button.dataset;
 
+ if(act==="commands")openCommands();
  if(act==="add")edit(section()==="budgets"?"budget":section()==="recurring"?"rule":"expense");
  if(act==="edit")edit(kind,source(kind).find(r=>r.id===id));
  if(act==="delete"){const rows=source(kind),i=rows.findIndex(r=>r.id===id);if(i<0)return;openDialog("Delete "+(rows[i].title||rows[i].category)+"?","<p>This removes the selected record from this ledger.</p>","Delete",()=>{rows.splice(i,1);save("Record deleted.");});}
- if(act==="export"){const url=URL.createObjectURL(new Blob([csv(filtered(report(data,month,now)))],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Bahi-Atlas-"+month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ if(act==="export")exportMonth();
 });
+function exportMonth(){const url=URL.createObjectURL(new Blob([csv(section()==="transactions"?filtered(report(data,month,now)):report(data,month,now).rows)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Bahi-Atlas-"+month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 root.addEventListener("change",e=>{const el=e.target;if(el.id==="mobile-nav")location.hash=paths[sections.indexOf(el.value)].slice(1);if(el.id==="month"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(el.value)){month=el.value;message="";render();}if(el.id==="category"){category=el.value;render();}});
 root.addEventListener("input",e=>{if(e.target.id==="search"){query=e.target.value;document.querySelector("#results").innerHTML=table(filtered(report(data,month,now)));}});
 root.addEventListener("submit",e=>{if(e.target.id==="profile"){e.preventDefault();const name=String(new FormData(e.target).get("name")).trim();if(!name)return;data.name=name;save("Profile updated.");}});
-window.addEventListener("hashchange",()=>{message="";query="";category="All";render();window.scrollTo(0,0);});
+let entered=false;
+function enterWorkspace(){
+ if(document.getElementById("home")&&!paths.includes("/"+location.hash.slice(1)))return;
+ if(!entered){settle();store();entered=true;}
+ render();
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>{message="";query="";category="All";enterWorkspace();});
 window.addEventListener("storage",e=>{
  if(e.key!==key)return;
  try{
@@ -127,4 +137,23 @@ window.addEventListener("storage",e=>{
    data=saved.ledger; message="Ledger updated in another tab.";render();
  }catch{message="Could not read the latest change.";render();}
 });
-settle();store();render();
+function openCommands(){
+ if(root.hidden||dialog.open)return;
+ dialog.innerHTML='<div class="commands"><button aria-label="Close commands">×</button><h2 id="command-title">Quick commands</h2><div></div></div>';
+ dialog.setAttribute("aria-labelledby","command-title");
+ dialog.querySelector("button").onclick=()=>dialog.close();
+ dialog.showModal();
+ mountCommands(dialog.querySelector(".commands>div"),action=>{
+   dialog.close();
+   if(action==="new")edit("expense");
+   else if(action==="export")exportMonth();
+   else location.hash=action;
+ });
+}
+addEventListener("keydown",event=>{
+ if(!root.hidden && (event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){
+   event.preventDefault();
+   if(!event.repeat)openCommands();
+ }
+});
+enterWorkspace();

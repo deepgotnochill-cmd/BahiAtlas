@@ -8,12 +8,14 @@ const home=landing("#dashboard","","",true).replaceAll('href="/"','href="#home"'
 const app=demo.replace(/^import [^\n]+\n/gm,"").replaceAll('href="/"','href="#home"').replaceAll('src="/icon.svg"','src="'+svg(logo)+'"');
 const decisionView=(await get("public/showcase/decision.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
 const book=(await get("public/showcase/monthbook.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
-const script=(await get("public/ledger-leaves.js"))+"\n"+finance.replace(/^export /gm,"")+"\n"+book+"\n"+decisionView+"\n"+app+`
+const coverCode=(await get("public/showcase/commands.js")+"\n"+await get("public/showcase/cover.js")+"\n"+await get("public/ledger-leaves.js")).replace(/^import [^\n]+\n/gm,"").replace(/^export /gm,"");
+const script=finance.replace(/^export /gm,"")+"\n"+book+"\n"+decisionView+"\n"+coverCode+"\n"+app+`
 function showRoute(){
  const inApp=paths.includes("/"+location.hash.slice(1));
  document.getElementById("home").hidden=inApp;document.getElementById("app").hidden=!inApp;
  document.title=inApp?sections[paths.indexOf("/"+location.hash.slice(1))]+" · Bahi Atlas":"Bahi Atlas — Your money, in focus.";
- if(!inApp&&["#features","#developer"].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash).scrollIntoView());
+ if(!inApp&&location.hash==="#home")window.scrollTo(0,0);
+ if(!inApp&&["#features","#developer","#editions","#docs"].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash).scrollIntoView());
 }
 addEventListener("hashchange",showRoute);showRoute();`;
 const html='<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151434"><link rel="icon" href="'+svg(logo)+'"><title>Bahi Atlas</title><style>'+theme+extra+(await get("public/edition.css"))+'</style></head><body><div id="home">'+home+'</div><div id="app" hidden></div><dialog id="editor" class="native-dialog"></dialog><script type="module">'+script+'</script></body></html>';

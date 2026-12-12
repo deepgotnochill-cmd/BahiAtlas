@@ -23,7 +23,7 @@ jobs:
           node-version: 22
       - name: Build and verify the browser ledger
         run: |
-          node --test tests/finance.test.mjs
+          npm test
           node scripts/build-demo.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
