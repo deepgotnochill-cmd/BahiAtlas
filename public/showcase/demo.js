@@ -1,7 +1,7 @@
 import {mountCommands} from "./commands.js";
 import {mountDecision} from "./decision.js";
 import {mountMonthbook} from "./monthbook.js";
-import {emptyLedger,today,report,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
+import {pluralize,transactionCount,emptyLedger,today,report,money,monthName,categories,payments,sections,paths,csv,amountInPaise,nextOccurrence,validDay} from "./finance.js";
 const root=document.querySelector("#app"), dialog=document.querySelector("#editor");
 const key="expenseiq.ledger.v2:"+location.pathname, now=today();
 let data,storageUsable=true;
@@ -22,12 +22,12 @@ function trend(items){
  const max=Math.max(...items.map(i=>i.value),1);
  const pts=items.map((p,i)=>[18+i*86,140-p.value/max*103]);
  const line=pts.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
- return '<svg class="demo-trend" viewBox="0 0 470 172" role="img" aria-label="'+escape(items.map(x=>x.name+" "+money(x.value)).join(", "))+'"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4acee" stop-opacity=".24"/><stop offset="1" stop-color="#a4acee" stop-opacity="0"/></linearGradient></defs>'+[35,70,105,140].map(y=>'<path d="M15 '+y+'h440" stroke="#3f3c62" stroke-dasharray="3 5"/>').join("")+'<path d="'+line+' L448 141H18Z" fill="url(#area)"/><path d="'+line+'" stroke="#a4acee" stroke-width="3" fill="none" stroke-linejoin="round"/>'+pts.map(([x,y],i)=>'<g class="trend-point" tabindex="0"><path d="M18 '+y+'H448 M'+x+' 20V140" stroke="#C59B43" stroke-dasharray="4 4"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#a4acee"><title>'+items[i].name+" · "+money(items[i].value)+'</title></circle><text x="'+Math.max(62,Math.min(408,x))+'" y="18" fill="#faf6ee" text-anchor="middle">'+money(items[i].value)+'</text></g><text x="'+x+'" y="166" text-anchor="middle" fill="#c8c1d7" font-size="13">'+items[i].name+'</text>').join("")+'</svg>';
+ return '<svg class="demo-trend" viewBox="0 0 470 172" role="img" aria-label="'+escape(items.map(x=>x.name+" "+money(x.value)).join(", "))+'">'+[35,70,105,140].map(y=>'<path d="M15 '+y+'h440" stroke="#3f3c62" stroke-dasharray="3 5"/>').join("")+'<path d="'+line+' L448 141H18Z" fill="#a4acee" fill-opacity=".12"/><path d="'+line+'" stroke="#a4acee" stroke-width="3" fill="none" stroke-linejoin="round"/>'+pts.map(([x,y],i)=>'<g class="trend-point" tabindex="0"><path d="M18 '+y+'H448 M'+x+' 20V140" stroke="#C59B43" stroke-dasharray="4 4"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#a4acee"><title>'+items[i].name+" · "+money(items[i].value)+'</title></circle><text x="'+Math.max(62,Math.min(408,x))+'" y="18" fill="#faf6ee" text-anchor="middle">'+money(items[i].value)+'</text></g><text x="'+x+'" y="166" text-anchor="middle" fill="#c8c1d7" font-size="13">'+items[i].name+'</text>').join("")+'</svg>';
 }
 function breakdown(r){
  if(!r.total)return '<p class="empty">No expenses this month.</p>';
  let offset=0;const gradient=r.groups.map(g=>{const start=offset;offset+=g.value/r.total*100;return g.color+" "+start+"% "+offset+"%"}).join(",");
- return '<div class="donut-wrap"><div class="donut" style="background:conic-gradient('+gradient+')"><span>'+r.groups.length+'<small>categories</small></span></div><div class="legend">'+r.groups.map(g=>'<div class="key"><span><i style="background:'+g.color+'"></i>'+escape(g.name)+'</span><b>'+Math.round(g.value/r.total*100)+'%</b></div>').join("")+'</div></div>';
+ return '<div class="donut-wrap"><div class="donut" style="background:conic-gradient('+gradient+')"><span>'+r.groups.length+'<small>'+pluralize(r.groups.length,"category","categories")+'</small></span></div><div class="legend">'+r.groups.map(g=>'<div class="key"><span><i style="background:'+g.color+'"></i>'+escape(g.name)+'</span><b>'+Math.round(g.value/r.total*100)+'%</b></div>').join("")+'</div></div>';
 }
 const chartPair=(a,b)=>'<div class="chart-grid">'+a+b+'</div>';
 function budgetBars(r,edit=false){
@@ -56,7 +56,7 @@ function render(){
  const nav=sections.map((s,i)=>'<a href="#'+paths[i].slice(1)+'" '+(idx===i?'aria-current="page"':'')+'>'+ico(i)+s+'</a>').join("");
  let body="";
  if(page==="dashboard"||page==="analytics"){
- body=(page==="dashboard"?purchasePanel(r):"")+'<div class="metrics">'+metric("Total spent",money(r.total),r.rows.length+" transactions")+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget-r.total):"—","After recorded expenses")+'</div>'+chartPair(panel("Spending trend",trend(r.trend),"<small>Last 6 months</small>"),panel("Category breakdown",breakdown(r)));
+ body=(page==="dashboard"?purchasePanel(r):"")+'<div class="metrics">'+metric("Total spent",money(r.total),transactionCount(r.rows.length))+metric("Monthly budget",r.budget?money(r.budget):"Unset","Overall spending limit")+metric("Remaining",r.budget?money(r.budget-r.total):"—","After recorded expenses")+'</div>'+chartPair(panel("Spending trend",trend(r.trend),"<small>Last 6 months</small>"),panel("Category breakdown",breakdown(r)));
  if(page==="dashboard")body+=panel("Recent transactions",table(r.rows.slice(0,5)),'<a class="textlink" href="#transactions">View all</a>');
  else body+=chartPair(panel("Weekly spend",r.weeks.map(w=>'<div class="week-bar"><span>'+w.name+'</span><div class="meters"><span style="width:'+w.value/Math.max(1,...r.weeks.map(k=>k.value))*100+'%"></span></div><b>'+money(w.value)+'</b></div>').join("")),panel("Budget vs actual",budgetBars(r)));
  body+=insights(r);
@@ -79,8 +79,9 @@ function render(){
 const source=kind=>kind==="expense"?data.expenses:kind==="budget"?data.budgets:data.rules;
 const input=(label,name,type,value,attrs="")=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+escape(value)+'" '+attrs+'></label>';
 const select=(label,name,values,value,attrs="")=>'<label>'+label+'<select aria-label="'+escape(label)+'" name="'+name+'" '+attrs+'>'+options(values,value)+'</select></label>';
+const closeIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function openDialog(title,content,submitText,onSubmit){
- dialog.innerHTML='<form><div class="panel-head"><h2 id="dialog-title">'+escape(title)+'</h2><button type="button" class="icon-btn" id="close-dialog" aria-label="Close">✕</button></div>'+content+'<p role="alert" class="error" id="dialog-error"></p><div class="form-foot"><button type="button" id="cancel" class="btn ghost">Cancel</button><button class="btn primary">'+submitText+'</button></div></form>';
+ dialog.innerHTML='<form><div class="panel-head"><h2 id="dialog-title">'+escape(title)+'</h2><button type="button" class="icon-btn" id="close-dialog" aria-label="Close">'+closeIcon+'</button></div>'+content+'<p role="alert" class="error" id="dialog-error"></p><div class="form-foot"><button type="button" id="cancel" class="btn ghost">Cancel</button><button class="btn primary">'+submitText+'</button></div></form>';
  dialog.setAttribute("aria-labelledby","dialog-title");dialog.showModal();dialog.querySelector("#cancel").onclick=dialog.querySelector("#close-dialog").onclick=()=>dialog.close();
  dialog.querySelector("form").onsubmit=e=>{e.preventDefault();try{onSubmit(new FormData(e.currentTarget));dialog.close();}catch(err){dialog.querySelector("#dialog-error").textContent=err.message;}};
 }
@@ -139,7 +140,7 @@ window.addEventListener("storage",e=>{
 });
 function openCommands(){
  if(root.hidden||dialog.open)return;
- dialog.innerHTML='<div class="commands"><button aria-label="Close commands">×</button><h2 id="command-title">Quick commands</h2><div></div></div>';
+ dialog.innerHTML='<div class="commands"><button class="icon-btn" aria-label="Close">'+closeIcon+'</button><h2 id="command-title">Quick commands</h2><div></div></div>';
  dialog.setAttribute("aria-labelledby","command-title");
  dialog.querySelector("button").onclick=()=>dialog.close();
  dialog.showModal();

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {billRadar, emptyLedger, monthbook, report, purchaseDecision} from "../lib/finance.ts";
-import {folios} from "../lib/landing.ts";
+import {landing} from "../scripts/render-cover.mjs";
 
 test("seven upcoming days clamp the 31st, skip posted occurrences and preserve the ledger",()=>{
  for (const year of ["2024","2025"]){
@@ -34,11 +34,18 @@ test("diff sorts by magnitude and excludes late entries only in an elapsed compa
  assert.deepEqual(top("2026-02-15"),[2000,800,-700]);
  assert.deepEqual(top("2026-03-01"),[3000,2000,800]);
 });
-test("both covers expose all nine leaves and an empty slip",()=>{
+test("both covers expose eight sections, a footer and an empty slip",()=>{
  for(const local of [false,true]){
-    const {pages}=folios("#dashboard","","",local);
-    assert.equal(pages.length,9);
-    assert.match(pages[0].parts[1],/data-balance/);
-    assert.doesNotMatch(pages[0].parts[1],/value=/);
+    const html=landing("#dashboard",local);
+    assert.equal(html.match(/class="leaf wrap"/g)?.length,8);
+    assert.match(html,/<footer/);
+    assert.equal(html.match(/data-figure=/g)?.length,4);
+    assert.equal(html.match(/class="dock".*?<\/nav>/s)?.[0].match(/<a /g)?.length,5);
+    assert.match(html,/id="faq"/);
+    assert.match(html,/<header[^>]*>.*<nav/s);
+    assert.match(html,/data-balance/);
+    assert.doesNotMatch(html,/<input[^>]*data-(balance|price)[^>]*value=/);
+    assert.equal(html.includes('href="/signup"'),!local);
+    assert.equal(html.match(/aria-pressed="true"/g)?.length,1);
  }
 });

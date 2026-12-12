@@ -86,7 +86,7 @@
   font-size:12px;
   padding:5px 8px;
 }
-@media(max-width:1070px) and (min-width:761px) {
+@media(max-width:1024px) and (min-width:768px) {
   .donut-wrap {
     flex-direction:column;
   }
@@ -94,7 +94,7 @@
     width:100%;
   }
 }
-@media(max-width:410px) {
+@media(max-width:480px) {
   .donut-wrap {
     gap:10px;
   }

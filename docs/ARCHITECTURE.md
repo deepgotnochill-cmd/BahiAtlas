@@ -166,9 +166,9 @@ Production hosting and operational readiness are separate from the public GitHub
 Bahi Atlas | Engineering Documentation
 ## Cover and workspace
 
-The Next.js cover renders the nine sections in `lib/landing.ts` with Framer Motion. The portable build uses the same section content with an IntersectionObserver and CSS transitions. The command menu uses a Radix dialog in React and a native modal dialog in the standalone build. Both mount the same keyboard controls.
+The Next.js cover and the static builder share components/cover.tsx and lib/landing.ts. The builder renders React to static HTML at build time. Only the browser controls ship as JavaScript. Both editions use the tokens in app/globals.css. The command menu uses a Radix dialog in React and a native modal dialog in the standalone build. Both mount the same keyboard controls.
 
-The spending slip accepts an unspent balance before scheduled bills. It uses an empty ledger until the visitor opts into browser schedules. Only rules and posted occurrence keys are used for this forecast. The cover never calls the account API or saves the trial amount.
+The spending slip accepts an unspent balance before scheduled bills. It uses an empty ledger until the visitor chooses to include this browser’s expenses, budgets and recurring rules. The four cover figures and the two workspace previews use the current report. An explicit balance replaces the remaining budget, so recorded spending stays visible without being subtracted twice. The cover never calls the account API or saves the trial amount.
 
 Bill radar starts tomorrow in India and spans seven calendar days. It can cross into the following month, while the purchase planner reserves only this month's outstanding bills. The radar and calendar are read-only. Existing settlement on workspace entry remains separate.
 

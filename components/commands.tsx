@@ -1,4 +1,5 @@
 "use client";
+import {X} from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {useEffect,useRef,useState} from "react";
 import {mountCommands} from "@/lib/commands-view";
@@ -23,7 +24,7 @@ export function Commands({busy,run}:{busy:boolean;run:(action:string)=>void}){
             event.preventDefault();
             mountCommands(host.current!,action=>{setOpen(false);run(action);});
         }}>
-            <Dialog.Close aria-label="Close commands">×</Dialog.Close>
+            <Dialog.Close aria-label="Close" className="icon-btn"><X aria-hidden="true"/></Dialog.Close>
             <Dialog.Title>Quick commands</Dialog.Title><div ref={host}/>
         </Dialog.Content></Dialog.Portal>
     </Dialog.Root>;

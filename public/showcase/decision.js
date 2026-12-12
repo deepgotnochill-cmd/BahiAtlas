@@ -1,4 +1,4 @@
-import { money, purchaseDecision,             } from "./finance.js";
+import { pluralize, money, purchaseDecision,             } from "./finance.js";
 
 export function mountDecision(host             , r                           , setBudget            ) {
     if (!r.plan) return;
@@ -14,7 +14,7 @@ export function mountDecision(host             , r                           , s
         '<p>Set an overall budget for this month to compare purchase amounts.</p><button type="button" class="btn secondary">Set monthly budget</button>'}
       </div>
       <div class="decision-plan">
-        ${r.bills.length ? `<details><summary>${money(reserved)} reserved · ${r.bills.length} upcoming payment${r.bills.length === 1 ? "" : "s"}</summary><ul></ul></details>`
+        ${r.bills.length ? `<details><summary>${money(reserved)} reserved · ${r.bills.length} upcoming ${pluralize(r.bills.length, "payment")}</summary><ul></ul></details>`
             : '<small>No more scheduled bills this month.</small>'}
         <div class="decision-results" aria-live="polite" aria-atomic="true">
           <div class="dial"></div><div class="decision-values"></div>
@@ -101,7 +101,7 @@ export function showGauge(host             , d                       ) {
     const ratio = d && d.before ? Math.min(1,d.daily/d.before) : 0;
     const deficit = d && (d.free < 0 || d.projected < 0);
     arc.style.strokeDashoffset = String(deficit ? 0 : 100 - ratio*100);
-    arc.style.stroke = deficit ? "#C84B31" : ratio < .4 ? "#C59B43" : "#162040";
+    arc.style.stroke = deficit ? "var(--rust)" : ratio < .4 ? "#886116" : "var(--surface)";
     const label = host.querySelector("strong") ;
     const start = Number(host.dataset.current || 0);
     cancelAnimationFrame(Number(host.dataset.frame));

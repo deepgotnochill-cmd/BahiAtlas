@@ -4,17 +4,11 @@ if(cover){
     const refreshCover=mountCover(cover);
     const switches=cover.querySelectorAll(".switch button");
     selectEdition(cover,false);
+    cover.querySelector("[data-full-link]").onclick=()=>switches[1].click();
     switches.forEach((button,i)=>button.onclick=()=>{
         switches.forEach(el=>el.setAttribute("aria-pressed",String(el===button)));
         selectEdition(cover,!!i);
     });
-    const observer=new IntersectionObserver(entries=>{
-        for(const entry of entries)if(entry.intersectionRatio>=.2){
-            entry.target.classList.add("seen");
-            observer.unobserve(entry.target);
-        }
-    },{threshold:.2});
-    cover.querySelectorAll(".leaf").forEach(el=>observer.observe(el));
     window.addEventListener("hashchange",()=>{
         if(!location.hash || location.hash==="#home")refreshCover();
         requestAnimationFrame(progress);
@@ -22,7 +16,7 @@ if(cover){
 }
 const thread=document.createElement("div");
 thread.className="thread";
-thread.innerHTML="<i></i>";
+thread.append(document.createElement("i"));
 thread.setAttribute("aria-hidden","true");
 document.body.append(thread);
 function progress(){

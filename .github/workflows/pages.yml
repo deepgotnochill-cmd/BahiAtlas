@@ -23,6 +23,7 @@ jobs:
           node-version: 22
       - name: Build and verify the browser ledger
         run: |
+          npm install --ignore-scripts --no-audit --no-fund
           npm test
           node scripts/build-demo.mjs
       - uses: actions/configure-pages@v5

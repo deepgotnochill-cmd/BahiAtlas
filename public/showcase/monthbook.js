@@ -4,7 +4,7 @@ const bookEscape=(v       )=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const dateLabel=(day       )=>new Date(day+"T12:00:00Z").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
 export function mountMonthbook(host            ,ledger       ,month       ,asOf       ,recorded                     ){
     const b=monthbook(ledger,month,asOf,recorded);
-    const schedulesOnly=host.hasAttribute("data-book");
+    const schedulesOnly=host.hasAttribute("data-book") && !host.hasAttribute("data-spending");
     const saved=Number(host.dataset.day);
     let selected=host.dataset.period===month && b.days[saved-1] ? saved : month===asOf.slice(0,7) ? Number(asOf.slice(8)) : (b.days.findIndex(d=>d.spent||d.due)+1 || 1);
     host.dataset.period=month;
@@ -16,7 +16,7 @@ export function mountMonthbook(host            ,ledger       ,month       ,asOf 
     const outlook=next?`<button type="button" class="bk-next"><span>Next scheduled · ${dateLabel(next.date)}</span><b>${money(next.due)} →</b></button>`:"";
     const change=b.delta===0?"No change":money(Math.abs(b.delta))+(b.delta>0?" more":" less");
     const comparison=b.comparablePeriods
-        ? `<strong>${change}</strong><small>${b.current?'Comparing days 1–'+b.cutoff+' of both months':'Comparing both full months'} · vs ${monthName(b.previous,true)}</small><ul>${b.differences.filter(x=>x.change).slice(0,3).map(x=>`<li><details class="movement"><summary>${bookEscape(x.category)} <b>${x.change>0?"+":"−"}${money(Math.abs(x.change))}</b><i style="width:${100*Math.abs(x.change/b.differences[0].change)}%;background:${x.change>0?"#ec826d":"#91d4bf"}"></i></summary>${money(x.before)} → ${money(x.after)}</details></li>`).join("")}</ul>`
+        ? `<strong>${change}</strong><small>${b.current?'Comparing days 1–'+b.cutoff+' of both months':'Comparing both full months'} · vs ${monthName(b.previous,true)}</small><ul>${b.differences.filter(x=>x.change).slice(0,3).map(x=>`<li><details class="movement"><summary>${bookEscape(x.category)} <b>${x.change>0?"+":"−"}${money(Math.abs(x.change))}</b><i class="${x.change>0?"increase":"decrease"}" style="width:${100*Math.abs(x.change/b.differences[0].change)}%"></i></summary>${money(x.before)} → ${money(x.after)}</details></li>`).join("")}</ul>`
         : `<p>${month>asOf.slice(0,7)?"A spending comparison will appear when this month begins.":"Record expenses in both comparison periods to see what changed."}</p>`;
     const radar=billRadar(ledger,asOf,recorded);
     const strip=`<div class="radar"><strong>Bill radar · next 7 days</strong><b>${money(radar.reduce((n,d)=>n+d.due,0))}</b>
@@ -34,7 +34,7 @@ export function mountMonthbook(host            ,ledger       ,month       ,asOf 
         panel.innerHTML=`<small>DAILY ENTRY</small><h3>${dateLabel(d.date)}</h3><dl>${schedulesOnly?"":"<div><dt>Recorded</dt><dd>"+money(d.spent)+"</dd></div>"}<div><dt>Scheduled</dt><dd>${money(d.due)}</dd></div></dl>${rows.length?'<ul>'+rows.map(row=>`<li><div>${bookEscape(row.title)}<small>${bookEscape(row.caption)}</small></div><b>${money(row.amount)}</b></li>`).join("")+'</ul>':'<p>No entries for this day. Pick another date to explore.</p>'}`;
         if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
             panel.getAnimations().forEach(a=>a.cancel());
-            panel.animate([{transform:"translateY(8px)",opacity:.45},{transform:"translateY(-1px)",offset:.7},{transform:"none",opacity:1}],{duration:300,easing:"ease-out"});
+            panel.animate([{transform:"translateY(8px)",opacity:.45},{transform:"translateY(-1px)",offset:.7},{transform:"none",opacity:1}],{duration:300,easing:"cubic-bezier(.22,1,.36,1)"});
         }
         if(focus)buttons[day-1].focus();
     }

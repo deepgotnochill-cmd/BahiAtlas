@@ -43,6 +43,14 @@ export function today() {
 }
 export function validDay(value        ) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value))
     return false; const d = new Date(value + "T12:00:00Z"); return Number.isFinite(d.valueOf()) && d.toISOString().slice(0, 10) === value; }
+export function pluralize(count        , singular        , plural = singular + "s") {
+    return count === 1 ? singular : plural;
+}
+
+export function transactionCount(count        ) {
+    return count + " " + pluralize(count, "transaction");
+}
+
 export function money(paise        ) { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(paise / 100); }
 export function amountInPaise(value        ) {
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim()))
